@@ -29,15 +29,16 @@ type ChamberWait struct {
 }
 
 type Profile struct {
-	Vendor        string            `yaml:"vendor"`
-	Scope         Scope             `yaml:"scope"`
-	Models        map[string]string `yaml:"models"`
-	ModelFamily   string            `yaml:"model_family"`
-	PresetGroups  []string          `yaml:"preset_groups"`
-	PrintNames    []Rewrite         `yaml:"print_names"`
-	FilamentNames []Rewrite         `yaml:"filament_names"`
-	Overrides     []Override        `yaml:"overrides"`
-	Patches       []Patch           `yaml:"patches"`
-	ChamberWait   ChamberWait       `yaml:"chamber_wait"`
-	Ignored       map[string]string `yaml:"ignored_settings"`
+	Vendor         string            `yaml:"vendor"`
+	Scope          Scope             `yaml:"scope"`
+	Models         map[string]string `yaml:"models"`
+	ModelFamily    string            `yaml:"model_family"`
+	PresetGroups   []string          `yaml:"preset_groups"`
+	PrintNames     []Rewrite         `yaml:"print_names"`
+	FilamentNames  []Rewrite         `yaml:"filament_names"`
+	Overrides      []Override        `yaml:"overrides"`
+	Patches        []Patch           `yaml:"patches"`
+	ChamberWait    ChamberWait       `yaml:"chamber_wait"`
+	ChamberTargets map[string]string `yaml:"chamber_targets"`
+	Ignored        map[string]string `yaml:"ignored_settings"`
 }

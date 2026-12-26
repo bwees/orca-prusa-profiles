@@ -120,6 +120,7 @@ chamber_wait:
   above: "35"
   except_vendor: Prusa Polymers
   reason: OrcaSlicer filaments can have a chamber temperature without a minimum. The old start G-code waited for it above 35 °C. Prusa sets the minimum of its own filaments.
+chamber_targets: {PLA: "20"}
 patches:
   - printers: '^Prusa CORE One (L )?MMU3 .*nozzle$'
     setting: printer_notes
