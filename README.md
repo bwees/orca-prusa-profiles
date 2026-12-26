@@ -20,6 +20,7 @@ mise run verify    # compare the two slicers
 - `mise run verify -- -focus print` slices each process one time. `-focus filament` does the same for each filament.
 - `mise run verify -- -names 'CORE One' -keep-gcode` slices only the matching presets and keeps the G-code files.
 - `mise run verify -- -supports` slices with automatic supports.
+- GitHub Actions runs `test`, `sources` and `convert`. Extract its `orca-prusa-profiles` artifact into the `resources` directory of OrcaSlicer.
 
 For PrusaSlicer 3, use the vendor file and its configuration:
 
