@@ -111,6 +111,10 @@ overrides:
     kind: printer
     settings: {machine_tool_change_time: "4.5"}
     reason: PrusaSlicer 2 has this fixed value for the XL in GCodeProcessor.cpp.
+  - names: '^Generic ASA @Prusa CORE One( HF)?( 0\.\d)?$'
+    kind: filament
+    added_printers: {pattern: '^Prusa CORE One (HF )?(0\.[4568]) nozzle$', replace: 'Prusa CORE One L ${1}$2 nozzle'}
+    reason: The bundle has no Generic ASA for the CORE One L. OrcaSlicer adds these printers in https://github.com/OrcaSlicer/OrcaSlicer/pull/17530.
 patches:
   - printers: '^Prusa CORE One (L )?MMU3 .*nozzle$'
     setting: printer_notes

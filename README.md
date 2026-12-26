@@ -71,7 +71,7 @@ The converter has no vendor data in its code. A file in `bundles/` contains this
 | `models` | OrcaSlicer name of each printer model |
 | `preset_groups` | Words in a printer name that make a different model |
 | `print_names`, `filament_names` | Rewrites for the preset names |
-| `overrides` | Values that the bundle does not contain, with a reason |
+| `overrides` | Values and compatible printers (`added_printers`) that the bundle does not contain, with a reason |
 | `patches` | Text replacements in one setting, with a reason |
 | `ignored_settings` | Settings of other slicers that PrusaSlicer ignores, with a reason |
 

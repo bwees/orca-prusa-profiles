@@ -370,17 +370,33 @@ func (c *conversion) patch(printer *machine, settings domain.Settings) error {
 }
 
 func (c *conversion) override(library *domain.Library) error {
+	known := index(library.Printers)
 	for _, override := range c.profile.Overrides {
 		pattern, err := regexp.Compile(override.Names)
 		if err != nil {
 			return err
 		}
-		for _, preset := range library.Presets(override.Kind) {
+		added, err := regexp.Compile(override.AddedPrinters.Pattern)
+		if err != nil {
+			return err
+		}
+		presets := library.Presets(override.Kind)
+		for i, preset := range presets {
 			if !pattern.MatchString(preset.Name) {
 				continue
 			}
 			for key, value := range override.Settings {
 				preset.Settings.Set(key, value)
+			}
+			for _, printer := range preset.Printers {
+				name := added.ReplaceAllString(printer, override.AddedPrinters.Replace)
+				if slices.Contains(presets[i].Printers, name) {
+					continue
+				}
+				if _, found := known[name]; !found {
+					return fmt.Errorf("%s %q: printer %q does not exist", override.Kind, preset.Name, name)
+				}
+				presets[i].Printers = append(presets[i].Printers, name)
 			}
 		}
 	}

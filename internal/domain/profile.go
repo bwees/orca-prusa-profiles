@@ -6,10 +6,11 @@ type Rewrite struct {
 }
 
 type Override struct {
-	Names    string            `yaml:"names"`
-	Kind     Kind              `yaml:"kind"`
-	Settings map[string]string `yaml:"settings"`
-	Reason   string            `yaml:"reason"`
+	Names         string            `yaml:"names"`
+	Kind          Kind              `yaml:"kind"`
+	Settings      map[string]string `yaml:"settings"`
+	AddedPrinters Rewrite           `yaml:"added_printers"`
+	Reason        string            `yaml:"reason"`
 }
 
 type Patch struct {

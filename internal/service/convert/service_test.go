@@ -202,3 +202,17 @@ func TestOverridesAndPatches(t *testing.T) {
 	_, err := New().Convert(bundle, profile, domain.Library{})
 	assert.ErrorContains(t, err, "does not contain the patch text")
 }
+
+func TestOverrideAddsPrintersToAKeptPreset(t *testing.T) {
+	existing := domain.Library{Filaments: []domain.TargetPreset{{Name: "ABS @One", Printers: []string{"Example One 0.4 nozzle"}}}}
+	profile := exampleProfile()
+	profile.Overrides = []domain.Override{{
+		Names: "^ABS", Kind: domain.KindFilament, AddedPrinters: domain.Rewrite{Pattern: "One 0", Replace: "One HF 0"},
+	}}
+	library := convertExample(t, exampleBundle(), profile, existing)
+	assert.Equal(t, []string{"Example One 0.4 nozzle", "Example One HF 0.4 nozzle"}, library.Filaments[1].Printers)
+
+	profile.Overrides[0].AddedPrinters.Replace = "Two 0"
+	_, err := New().Convert(exampleBundle(), profile, existing)
+	assert.EqualError(t, err, `filament "ABS @One": printer "Example Two 0.4 nozzle" does not exist`)
+}
