@@ -106,3 +106,23 @@ patches:
     find: "{if retract_length_toolchange[current_extruder] == 0}\n    G1 E-{retraction_length[current_extruder]} F{retraction_speed[current_extruder] * 60}"
     replace: "{if e_retracted[current_extruder] < retraction_length[current_extruder]}\n    G1 E-{retraction_length[current_extruder] - e_retracted[current_extruder]} F{retraction_speed[current_extruder] * 60}\n    {e_retracted[current_extruder] = retraction_length[current_extruder]}"
     reason: OrcaSlicer retracts the filament before the tool change G-code. PrusaSlicer does not when the tool change length is 0.
+  - printers: '^Prusa (CORE One|Signature Oak) (L )?(MMU3 )?(HF )?0\.'
+    setting: machine_start_gcode
+    find: "chamber_minimal_temperature[initial_tool]!=0"
+    replace: "chamber_minimal_temperature[initial_tool]!=0 or chamber_temperature[initial_tool]>35"
+    reason: OrcaSlicer filaments can have a chamber temperature without a minimum. The old start G-code heated the chamber for more than 35 °C.
+  - printers: '^Prusa (CORE One|Signature Oak) (L )?(MMU3 )?(HF )?0\.'
+    setting: machine_start_gcode
+    find: "M191 S{chamber_minimal_temperature[initial_tool]}"
+    replace: "M191 S{(chamber_minimal_temperature[initial_tool]==0 ? chamber_temperature[initial_tool] : chamber_minimal_temperature[initial_tool])}"
+    reason: Without a minimum, the old start G-code waited for the chamber temperature.
+  - printers: '^Prusa (CORE One|Signature Oak) (MMU3 )?(HF )?0\.'
+    setting: machine_start_gcode
+    find: "M141 S{chamber_temperature[initial_tool]} ; set nominal chamber temp\nM107"
+    replace: "M141 S{(chamber_minimal_temperature[initial_tool]==0 ? 0 : chamber_temperature[initial_tool])} ; set nominal chamber temp\nM107"
+    reason: Without a minimum, the old start G-code set the chamber to 0 after the wait.
+  - printers: '^Prusa (CORE One|Signature Oak) (MMU3 )?(HF )?0\.'
+    setting: machine_start_gcode
+    find: "M104 S{idle_temperature[initial_tool]}"
+    replace: "M104 S{(chamber_minimal_temperature[initial_tool]==0 and idle_temperature[initial_tool]==0 ? 100 : idle_temperature[initial_tool])}"
+    reason: Without a minimum and an idle temperature, the old start G-code kept the nozzle at 100 °C.

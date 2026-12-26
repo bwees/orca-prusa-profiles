@@ -96,6 +96,7 @@ OrcaSlicer has no equal setting in these cases, or its engine works differently:
 - **Print time:** OrcaSlicer adds a fixed 260 s for `G29`.
 - **Probe area:** OrcaSlicer adds the skirt distance to the first layer area when the skirt has no loops.
 - **Prime tower:** PrusaSlicer keeps the last acceleration on the tower. OrcaSlicer uses the default acceleration.
+- **Chamber:** The CORE One without INDX also waits for a chamber temperature above 35 °C without a minimum. PrusaSlicer waits only with a minimum.
 - **Soluble supports:** OrcaSlicer labels the lowest interface layer as support.
 
 ## Development
