@@ -335,6 +335,9 @@ func (c *conversion) convertPrinters(library domain.Library) ([]domain.TargetPre
 		if err := c.patch(printer, settings); err != nil {
 			return nil, err
 		}
+		if err := setChamberWait(c.profile.ChamberWait, printer.name, settings); err != nil {
+			return nil, err
+		}
 		presets = append(presets, domain.TargetPreset{
 			Name: printer.name, Group: printer.model, Sources: []string{sourceName}, Settings: settings,
 		})

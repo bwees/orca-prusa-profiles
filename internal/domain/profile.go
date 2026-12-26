@@ -21,6 +21,12 @@ type Patch struct {
 	Reason   string `yaml:"reason"`
 }
 
+type ChamberWait struct {
+	Printers string `yaml:"printers"`
+	Above    string `yaml:"above"`
+	Reason   string `yaml:"reason"`
+}
+
 type Profile struct {
 	Vendor        string            `yaml:"vendor"`
 	Scope         Scope             `yaml:"scope"`
@@ -31,5 +37,6 @@ type Profile struct {
 	FilamentNames []Rewrite         `yaml:"filament_names"`
 	Overrides     []Override        `yaml:"overrides"`
 	Patches       []Patch           `yaml:"patches"`
+	ChamberWait   ChamberWait       `yaml:"chamber_wait"`
 	Ignored       map[string]string `yaml:"ignored_settings"`
 }
