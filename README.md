@@ -85,7 +85,7 @@ OrcaSlicer has no equal setting in these cases, or its engine works differently:
 - **Crossing infill:** PrusaSlicer can limit the speed of patterns such as grid for each filament. OrcaSlicer prints them with the full infill speed.
 - **Purge multiplier:** PrusaSlicer has a purge multiplier for each filament. OrcaSlicer purges the full volume.
 - **Overhangs above soluble supports:** PrusaSlicer does not detect these overhangs. OrcaSlicer does.
-- **Lift:** PrusaSlicer lifts less on a short travel. OrcaSlicer always lifts to the full height.
+- **Lift:** PrusaSlicer lifts up to 1.5 mm, and less on a short travel. OrcaSlicer always lifts to the full height. Thus the lift is `retract_lift`, 0.2 mm for a 0.4 mm nozzle. The INDX printers keep the maximum, because their tool change G-code reads it.
 - **First layer of supports:** OrcaSlicer prints it with `initial_layer_infill_speed`. PrusaSlicer uses the lower first layer speed.
 - **Infill above bridges:** PrusaSlicer has `over_bridge_speed`. OrcaSlicer prints this infill with the solid infill speed.
 - **Fan on overhangs:** OrcaSlicer has one fan speed for overhangs and bridges. PrusaSlicer has a fan speed for each overhang angle.

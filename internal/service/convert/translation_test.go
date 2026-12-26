@@ -35,7 +35,7 @@ func TestTranslatePrint(t *testing.T) {
 
 func TestTranslateFilament(t *testing.T) {
 	context := filamentContext{
-		lift:       liftSettings{ramping: true, maximum: "0.6", straight: "0.2"},
+		lift:       liftSettings{ramping: true, ramped: "0.2", straight: "0.2"},
 		retraction: retraction{length: 0.8, speed: 35, travelSpeed: 300},
 	}
 	for name, example := range map[string]struct {
@@ -58,6 +58,10 @@ func TestTranslateFilament(t *testing.T) {
 		"straight lift": {
 			domain.Values{"filament_travel_ramping_lift": "0", "filament_retract_length": "1"},
 			map[string]string{"filament_z_hop": "0.2", "filament_z_hop_types": straightLift, "filament_retraction_length": "1"},
+		},
+		"ramping lift": {
+			domain.Values{"filament_travel_max_lift": "0.6"},
+			map[string]string{"filament_z_hop": "nil", "filament_z_hop_types": "nil"},
 		},
 		"dynamic fan": {
 			domain.Values{

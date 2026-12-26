@@ -34,8 +34,10 @@ var overhangThresholds = []struct {
 
 type liftSettings struct {
 	ramping  bool
-	maximum  string
+	ramped   string
 	straight string
+
+	readByToolChange bool
 }
 
 type retraction struct {
@@ -201,18 +203,21 @@ func setRetractionOverrides(in *source, context filamentContext, out domain.Sett
 }
 
 func filamentLift(in *source, printer liftSettings) (string, string) {
-	maximum, straight := in.text("filament_travel_max_lift"), in.text("filament_retract_lift")
-	hasMaximum, hasStraight := !in.isNil("filament_travel_max_lift"), !in.isNil("filament_retract_lift")
+	ramped, straight := in.text("filament_travel_max_lift"), in.text("filament_retract_lift")
+	hasRamped, hasStraight := !in.isNil("filament_travel_max_lift"), !in.isNil("filament_retract_lift")
+	if !printer.readByToolChange {
+		ramped, hasRamped = straight, hasStraight && in.number("filament_retract_lift") > 0
+	}
 	ramping := printer.ramping
 	switchesType := !in.isNil("filament_travel_ramping_lift") && in.flag("filament_travel_ramping_lift") != ramping
 	if switchesType {
 		ramping = !ramping
 	}
 	switch {
-	case ramping && hasMaximum:
-		return maximum, rampingLift
+	case ramping && hasRamped:
+		return ramped, rampingLift
 	case ramping && switchesType:
-		return printer.maximum, rampingLift
+		return printer.ramped, rampingLift
 	case !ramping && hasStraight:
 		return straight, straightLift
 	case !ramping && switchesType:

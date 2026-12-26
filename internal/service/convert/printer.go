@@ -37,7 +37,7 @@ func translatePrinter(in *source, context printerContext, gcode gcodeTranslator)
 	lift := printerLift(in)
 	hop, hopType := lift.straight, straightLift
 	if lift.ramping {
-		hop, hopType = lift.maximum, rampingLift
+		hop, hopType = lift.ramped, rampingLift
 	}
 	out.Set("z_hop", hop)
 	out.Set("z_hop_types", hopType)
@@ -121,11 +121,17 @@ func perExtruder(values []string, width, extruders int) []string {
 }
 
 func printerLift(in *source) liftSettings {
-	return liftSettings{
-		ramping:  in.flag("travel_ramping_lift"),
-		maximum:  in.text("travel_max_lift"),
-		straight: in.text("retract_lift"),
+	straight, maximum := in.text("retract_lift"), in.text("travel_max_lift")
+	lift := liftSettings{
+		ramping:          in.flag("travel_ramping_lift"),
+		ramped:           straight,
+		straight:         straight,
+		readByToolChange: strings.Contains(in.text("toolchange_gcode"), "travel_max_lift"),
 	}
+	if lift.readByToolChange {
+		lift.ramped = maximum
+	}
+	return lift
 }
 
 func printerRetraction(in *source, travelSpeed float64) retraction {
