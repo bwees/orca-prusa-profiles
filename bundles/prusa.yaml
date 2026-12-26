@@ -118,7 +118,8 @@ overrides:
 chamber_wait:
   printers: '^Prusa (CORE One|Signature Oak) (L )?(MMU3 )?(H[FT] )?0\.'
   above: "35"
-  reason: OrcaSlicer filaments can have a chamber temperature without a minimum. The old start G-code waited for it above 35 °C.
+  except_vendor: Prusa Polymers
+  reason: OrcaSlicer filaments can have a chamber temperature without a minimum. The old start G-code waited for it above 35 °C. Prusa sets the minimum of its own filaments.
 patches:
   - printers: '^Prusa CORE One (L )?MMU3 .*nozzle$'
     setting: printer_notes

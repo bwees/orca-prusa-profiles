@@ -22,9 +22,10 @@ type Patch struct {
 }
 
 type ChamberWait struct {
-	Printers string `yaml:"printers"`
-	Above    string `yaml:"above"`
-	Reason   string `yaml:"reason"`
+	Printers     string `yaml:"printers"`
+	Above        string `yaml:"above"`
+	ExceptVendor string `yaml:"except_vendor"`
+	Reason       string `yaml:"reason"`
 }
 
 type Profile struct {

@@ -222,9 +222,9 @@ func TestChamberWaitWithoutAMinimum(t *testing.T) {
 	bundle.Printers[0].Values["start_gcode"] = "{if chamber_minimal_temperature[initial_tool]!=0}\nM104 S{idle_temperature[initial_tool]}\nM191 S{chamber_minimal_temperature[initial_tool]}\nM141 S{chamber_temperature[initial_tool]} ; set nominal chamber temp\nM107\n{endif}"
 	bundle.Printers[0].Values["nozzle_diameter"] = "0.4,0.4"
 	profile := exampleProfile()
-	profile.ChamberWait = domain.ChamberWait{Printers: "One 0.4", Above: "35"}
+	profile.ChamberWait = domain.ChamberWait{Printers: "One 0.4", Above: "35", ExceptVendor: "Example"}
 	library := convertExample(t, bundle, profile, domain.Library{})
-	assert.Equal(t, `{local chamber_wait = chamber_minimal_temperature[initial_tool]}{if chamber_wait==0 and chamber_temperature[initial_tool]>35}{chamber_wait = chamber_temperature[initial_tool]}{endif}
+	assert.Equal(t, `{local chamber_wait = chamber_minimal_temperature[initial_tool]}{if chamber_wait==0 and chamber_temperature[initial_tool]>35 and filament_vendor[initial_tool]!="Example"}{chamber_wait = chamber_temperature[initial_tool]}{endif}
 {if chamber_wait!=0}
 M104 S{(chamber_minimal_temperature[initial_tool]==0 ? (idle_temperature[initial_tool]==0 ? 100 : idle_temperature[initial_tool]) : idle_temperature[initial_tool])}
 M191 S{chamber_wait}
