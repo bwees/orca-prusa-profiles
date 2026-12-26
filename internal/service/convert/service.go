@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -57,7 +56,7 @@ func (s *Service) Convert(bundle domain.Bundle, profile domain.Profile, existing
 	setFilamentVariants(library)
 	library.Models = run.models(bundle, library)
 	run.linkOldNames(&library)
-	return library, run.override(&library)
+	return library, nil
 }
 
 type machine struct {
@@ -339,13 +338,6 @@ func (c *conversion) convertPrinters(library domain.Library) ([]domain.TargetPre
 		settings.Set("printer_model", printer.model)
 		settings.Set("printer_variant", printer.nozzle)
 		setDefaults(settings, library, printer, printer.name)
-		if err := c.patch(printer, settings); err != nil {
-			return nil, err
-		}
-		if err := setChamberWait(c.profile.ChamberWait, printer.name, settings); err != nil {
-			return nil, err
-		}
-		setChamberTargets(c.profile.ChamberTargets, settings)
 		presets = append(presets, domain.TargetPreset{
 			Name: printer.name, Group: printer.model, Sources: []string{sourceName}, Settings: settings,
 		})
@@ -366,55 +358,4 @@ func defaultFor(presets []domain.TargetPreset, sourceName, printer string) strin
 		return ""
 	}
 	return presets[index].Name
-}
-
-func (c *conversion) patch(printer *machine, settings domain.Settings) error {
-	for _, patch := range c.profile.Patches {
-		matches, err := regexp.MatchString(patch.Printers, printer.name)
-		if err != nil {
-			return err
-		}
-		if !matches {
-			continue
-		}
-		if !strings.Contains(settings.First(patch.Setting), patch.Find) {
-			return fmt.Errorf("printer %q: %s does not contain the patch text %q", printer.name, patch.Setting, patch.Find)
-		}
-		settings.Set(patch.Setting, strings.ReplaceAll(settings.First(patch.Setting), patch.Find, patch.Replace))
-	}
-	return nil
-}
-
-func (c *conversion) override(library *domain.Library) error {
-	known := index(library.Printers)
-	for _, override := range c.profile.Overrides {
-		pattern, err := regexp.Compile(override.Names)
-		if err != nil {
-			return err
-		}
-		added, err := regexp.Compile(override.AddedPrinters.Pattern)
-		if err != nil {
-			return err
-		}
-		presets := library.Presets(override.Kind)
-		for i, preset := range presets {
-			if !pattern.MatchString(preset.Name) {
-				continue
-			}
-			for key, value := range override.Settings {
-				preset.Settings.Set(key, value)
-			}
-			for _, printer := range preset.Printers {
-				name := added.ReplaceAllString(printer, override.AddedPrinters.Replace)
-				if slices.Contains(presets[i].Printers, name) {
-					continue
-				}
-				if _, found := known[name]; !found {
-					return fmt.Errorf("%s %q: printer %q does not exist", override.Kind, preset.Name, name)
-				}
-				presets[i].Printers = append(presets[i].Printers, name)
-			}
-		}
-	}
-	return nil
 }

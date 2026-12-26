@@ -32,11 +32,11 @@ type Service struct{}
 func New() *Service { return &Service{} }
 
 type Request struct {
-	Bundle  domain.Bundle
-	Profile domain.Profile
-	Before  domain.Library
-	After   domain.Library
-	Rules   []domain.SettingRule
+	Bundle      domain.Bundle
+	Before      domain.Library
+	After       domain.Library
+	Rules       []domain.SettingRule
+	Adjustments []domain.Adjustment
 }
 
 type Preset struct {

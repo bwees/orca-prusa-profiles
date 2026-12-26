@@ -39,7 +39,7 @@ func newNamer(profile domain.Profile, existing domain.Library) (*namer, error) {
 	for _, kind := range []domain.Kind{domain.KindPrinter, domain.KindPrint, domain.KindFilament} {
 		names.existing[kind] = map[string]string{}
 		for _, preset := range existing.Presets(kind) {
-			names.existing[kind][normalize(preset.Name)] = preset.Name
+			names.existing[kind][names.normalize(preset.Name)] = preset.Name
 			if _, target, found := strings.Cut(preset.Name, "@"); found {
 				names.targets[compact(target)] = target
 			}
@@ -50,17 +50,17 @@ func newNamer(profile domain.Profile, existing domain.Library) (*namer, error) {
 
 func compact(text string) string { return strings.ReplaceAll(strings.ToLower(text), " ", "") }
 
-func normalize(name string) string {
+func (n *namer) normalize(name string) string {
 	name = compact(name)
 	product, target, found := strings.Cut(name, "@")
 	if !found {
 		return name
 	}
-	return product + "@" + strings.TrimPrefix(target, "prusa")
+	return product + "@" + strings.TrimPrefix(target, compact(n.profile.Vendor))
 }
 
 func (n *namer) known(kind domain.Kind, name string) string {
-	if existing, found := n.existing[kind][normalize(name)]; found {
+	if existing, found := n.existing[kind][n.normalize(name)]; found {
 		return existing
 	}
 	product, target, _ := strings.Cut(name, "@")

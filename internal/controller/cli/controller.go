@@ -15,6 +15,7 @@ import (
 	"github.com/bwees/orca-prusa-profiles/internal/repository/orcatree"
 	"github.com/bwees/orca-prusa-profiles/internal/repository/report"
 	"github.com/bwees/orca-prusa-profiles/internal/repository/slicer"
+	"github.com/bwees/orca-prusa-profiles/internal/service/adjust"
 	"github.com/bwees/orca-prusa-profiles/internal/service/compare"
 	"github.com/bwees/orca-prusa-profiles/internal/service/convert"
 	"github.com/bwees/orca-prusa-profiles/internal/service/verify"
@@ -31,18 +32,19 @@ type Controller struct {
 	trees     *orcatree.Repository
 	reports   *report.Repository
 	converter *convert.Service
+	adjuster  *adjust.Service
 	comparer  *compare.Service
 	verifier  *verify.Service
 }
 
 func New(readers []BundleReader, configs *bundleconfig.Repository, trees *orcatree.Repository, reports *report.Repository,
-	converter *convert.Service, comparer *compare.Service, verifier *verify.Service,
+	converter *convert.Service, adjuster *adjust.Service, comparer *compare.Service, verifier *verify.Service,
 ) *Controller {
 	byExtension := map[string]BundleReader{}
 	for _, reader := range readers {
 		byExtension[reader.Extension()] = reader
 	}
-	return &Controller{readers: byExtension, configs: configs, trees: trees, reports: reports, converter: converter, comparer: comparer, verifier: verifier}
+	return &Controller{readers: byExtension, configs: configs, trees: trees, reports: reports, converter: converter, adjuster: adjuster, comparer: comparer, verifier: verifier}
 }
 
 const usage = "usage: orca-profiles convert|verify [flags]"
@@ -109,6 +111,10 @@ func (c *Controller) convert(arguments []string) error {
 	if err != nil {
 		return err
 	}
+	adjustments, err := c.adjuster.Apply(&library, profile.PrusaSlicer)
+	if err != nil {
+		return err
+	}
 	if library.Version, err = orcatree.NextVersion(existing.Version); err != nil {
 		return err
 	}
@@ -119,7 +125,7 @@ func (c *Controller) convert(arguments []string) error {
 		return err
 	}
 	if *comparison != "" {
-		files, err := c.comparer.Compare(compare.Request{Bundle: bundle, Profile: profile, Before: existing, After: library, Rules: convert.SettingRules()}).Markdown()
+		files, err := c.comparer.Compare(compare.Request{Bundle: bundle, Before: existing, After: library, Rules: convert.SettingRules(), Adjustments: adjustments}).Markdown()
 		if err != nil {
 			return err
 		}

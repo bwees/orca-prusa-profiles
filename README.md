@@ -38,6 +38,7 @@ go run ./cmd/orca-profiles convert -config bundles/prusa-3.yaml \
 |---|---|---|
 | Read | `internal/repository/prusaini`, `prusayaml` | Resolves the inheritance and finds the compatible printers of each preset |
 | Translate | `internal/service/convert` | Changes names, values and G-code with `rules.yaml` |
+| Adjust | `internal/service/adjust` | Makes the intentional changes for one vendor |
 | Write | `internal/repository/orcatree` | Reads the existing vendor directory, and writes the new one with shared base presets |
 | Compare | `internal/service/compare` | Compares the old and the new profiles, and makes the Markdown report |
 | Verify | `internal/service/verify`, `internal/gcode` | Runs the two slicers and compares speed, flow, fan, acceleration and G-code blocks |
@@ -70,15 +71,20 @@ The converter has no vendor data in its code. A file in `bundles/` contains this
 | Key | Function |
 |---|---|
 | `vendor`, `model_family` | OrcaSlicer vendor and family |
+| `prusaslicer` | Format of the bundle: 2 or 3 |
 | `scope` | Excluded printer models and permitted filament vendors |
 | `models` | OrcaSlicer name of each printer model |
 | `preset_groups` | Words in a printer name that make a different model |
 | `print_names`, `filament_names` | Rewrites for the preset names |
-| `overrides` | Values and compatible printers (`added_printers`) that the bundle does not contain, with a reason |
-| `patches` | Text replacements in one setting, with a reason |
-| `chamber_wait` | Printers that also wait for a chamber temperature without a minimum, with a reason |
-| `chamber_targets` | Chamber temperature for a material when the filament has none |
 | `ignored_settings` | Settings of other slicers that PrusaSlicer ignores, with a reason |
+
+## Changes for Prusa
+
+`internal/service/adjust/prusa.go` contains all the intentional differences from the bundle. Each one is a function that changes the converted profiles, with a name and a reason in the list at the top.
+
+- **To add one:** write a function with the helpers `set`, `replace` and `prepend`, and add it to the list.
+- **An outdated change stops the conversion.** This occurs when no preset matches, or when the G-code does not contain the text.
+- The conversion report shows each change, its reason, and the number of presets.
 
 ## Known differences between the slicers
 

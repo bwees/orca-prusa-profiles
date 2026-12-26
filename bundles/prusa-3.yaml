@@ -1,4 +1,5 @@
 vendor: Prusa
+prusaslicer: 3
 model_family: Prusa
 scope:
   exclude_printer_models: [MK2.5S, MK2.5, MK2.5SMMU2S, MK2.5MMU2, MK2S, MK2SMM]
@@ -59,52 +60,3 @@ filament_names:
   - {pattern: '@MINI ', replace: '@MINIIS '}
   - {pattern: '^(Generic|Prusa) ([^@]*)@(MK|MINI|XL|CORE)', replace: '$1 $2@Prusa $3'}
   - {pattern: '^([^@]*)$', replace: '$1 @Prusa'}
-overrides:
-  - names: '^Prusa (CORE One|Signature Oak)'
-    kind: printer
-    settings: {printer_structure: corexy, extruder_clearance_height_to_lid: "50"}
-    reason: PrusaSlicer has no such settings. OrcaSlicer had these values before.
-  - names: '^Prusa CORE One (L )?INDX'
-    kind: printer
-    settings: {extruder_clearance_height_to_lid: "33"}
-    reason: PrusaSlicer has no such setting. OrcaSlicer had this value before.
-  - names: '^Prusa XL'
-    kind: printer
-    settings: {printer_structure: corexy, extruder_clearance_height_to_lid: "21"}
-    reason: PrusaSlicer has no such settings. OrcaSlicer had this height before.
-  - names: '^Prusa (PLA|PETG) @'
-    kind: filament
-    settings: {filament_vendor: Made for Prusa}
-    reason: The source has two vendors for one product, and OrcaSlicer calculates the filament identity from the vendor.
-  - names: '^Prusament PC Blend Carbon Fiber @'
-    kind: filament
-    settings: {filament_type: PC}
-    reason: The source has two types for one product, and OrcaSlicer calculates the filament identity from the type.
-  - names: '^Prusament PA11 Carbon Fiber @'
-    kind: filament
-    settings: {filament_type: PA}
-    reason: The source has two types for one product, and OrcaSlicer calculates the filament identity from the type.
-  - names: '^Prusa (MK3\.9S?|MK4S?|CORE One( L)?) MMU3 .*nozzle$'
-    kind: printer
-    settings: {printer_notes: PRINTER_MODEL_MK4_MMU3}
-    reason: OrcaSlicer starts the cold ramming of the MMU3 only when the notes contain PRINTER_MODEL_MK4 and MMU.
-  - names: '@Prusa CORE One (L )?INDX'
-    kind: print
-    settings: {exclude_object: "0"}
-    reason: OrcaSlicer ends the object after the tool change, so the firmware can skip the purge of a cancelled object. Remove this after https://github.com/OrcaSlicer/OrcaSlicer/pull/18477.
-  - names: '@Prusa XL'
-    kind: print
-    settings: {preheat_time: "120", preheat_steps: "10"}
-    reason: PrusaSlicer has these fixed values for the XL in GCodeProcessor.cpp.
-chamber_wait:
-  printers: '^Prusa (CORE One|Signature Oak) (L )?(MMU3 )?(H[FT] )?0\.'
-  above: "35"
-  except_vendor: Prusa Polymers
-  reason: OrcaSlicer filaments can have a chamber temperature without a minimum. The old start G-code waited for it above 35 °C. Prusa sets the minimum of its own filaments.
-chamber_targets: {PLA: "20"}
-patches:
-  - printers: '^Prusa CORE One (L )?INDX .*nozzle$'
-    setting: change_filament_gcode
-    find: "{if retract_length_toolchange[current_extruder] == 0}\n    G1 E-{retraction_length[current_extruder]} F{retraction_speed[current_extruder] * 60}"
-    replace: "{if e_retracted[current_extruder] < retraction_length[current_extruder]}\n    G1 E-{retraction_length[current_extruder] - e_retracted[current_extruder]} F{retraction_speed[current_extruder] * 60}\n    {e_retracted[current_extruder] = retraction_length[current_extruder]}"
-    reason: OrcaSlicer retracts the filament before the tool change G-code. PrusaSlicer does not when the tool change length is 0.

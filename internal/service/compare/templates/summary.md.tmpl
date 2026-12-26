@@ -37,17 +37,8 @@ This report compares the current OrcaSlicer profiles with the converted profiles
 
 The README has the unit conversions and the known differences between the slicers.
 
-| Preset names (pattern) | Setting | Reason |
-|---|---|---|
-{{- range .Profile.Overrides}}
-| {{value .Names}} | {{range $key, $value := .Settings}}`{{$key}}` = {{value $value}}<br>{{end}}{{if .AddedPrinters.Pattern}}compatible printers{{end}} | {{.Reason}} |
-{{- end}}
-{{- range .Profile.Patches}}
-| {{value .Printers}} | `{{.Setting}}` | {{.Reason}} |
-{{- end}}
-{{- with .Profile.ChamberWait}}{{if .Printers}}
-| {{value .Printers}} | wait for the chamber | {{.Reason}} |
-{{- end}}{{end}}
-{{- range $material, $temperature := .Profile.ChamberTargets}}
-| {{$material}} without a chamber temperature | `M141 S{{$temperature}}` | The filament gets the chamber temperature of the Prusa filaments. |
+| Change | Presets | Reason |
+|---|--:|---|
+{{- range .Adjustments}}
+| {{.Name}} | {{.Presets}} | {{.Reason}} |
 {{- end}}

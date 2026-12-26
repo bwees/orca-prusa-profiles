@@ -13,3 +13,9 @@ type SettingRule struct {
 	Value  string
 	Reason string
 }
+
+type Adjustment struct {
+	Name    string
+	Reason  string
+	Presets int
+}
