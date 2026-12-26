@@ -190,6 +190,7 @@ func carryPresets(presets, existing []domain.TargetPreset) []domain.TargetPreset
 
 func carried(preset domain.TargetPreset, group string) domain.TargetPreset {
 	preset.CarriedOver = true
+	preset.Settings = maps.Clone(preset.Settings)
 	preset.Group = group
 	return preset
 }

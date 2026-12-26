@@ -56,7 +56,7 @@ func TestDiffLines(t *testing.T) {
 	}
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
-			assert.Equal(t, test.expected, diffLines(test.reference, test.candidate))
+			assert.Equal(t, test.expected, DiffLines(test.reference, test.candidate))
 		})
 	}
 }

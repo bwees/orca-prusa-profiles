@@ -15,6 +15,7 @@ import (
 	"github.com/bwees/orca-prusa-profiles/internal/repository/orcatree"
 	"github.com/bwees/orca-prusa-profiles/internal/repository/report"
 	"github.com/bwees/orca-prusa-profiles/internal/repository/slicer"
+	"github.com/bwees/orca-prusa-profiles/internal/service/compare"
 	"github.com/bwees/orca-prusa-profiles/internal/service/convert"
 	"github.com/bwees/orca-prusa-profiles/internal/service/verify"
 )
@@ -30,17 +31,18 @@ type Controller struct {
 	trees     *orcatree.Repository
 	reports   *report.Repository
 	converter *convert.Service
+	comparer  *compare.Service
 	verifier  *verify.Service
 }
 
 func New(readers []BundleReader, configs *bundleconfig.Repository, trees *orcatree.Repository, reports *report.Repository,
-	converter *convert.Service, verifier *verify.Service,
+	converter *convert.Service, comparer *compare.Service, verifier *verify.Service,
 ) *Controller {
 	byExtension := map[string]BundleReader{}
 	for _, reader := range readers {
 		byExtension[reader.Extension()] = reader
 	}
-	return &Controller{readers: byExtension, configs: configs, trees: trees, reports: reports, converter: converter, verifier: verifier}
+	return &Controller{readers: byExtension, configs: configs, trees: trees, reports: reports, converter: converter, comparer: comparer, verifier: verifier}
 }
 
 const usage = "usage: orca-profiles convert|verify [flags]"
@@ -95,6 +97,7 @@ func (c *Controller) read(in inputs) (domain.Profile, domain.Bundle, domain.Libr
 func (c *Controller) convert(arguments []string) error {
 	flags := flag.NewFlagSet("convert", flag.ContinueOnError)
 	in := addInputs(flags)
+	comparison := flags.String("report", "", "directory for the Markdown report")
 	if err := flags.Parse(arguments); err != nil {
 		return err
 	}
@@ -114,6 +117,15 @@ func (c *Controller) convert(arguments []string) error {
 	}
 	if err := c.reports.Write(*in.links, library.Links()); err != nil {
 		return err
+	}
+	if *comparison != "" {
+		files, err := c.comparer.Compare(compare.Request{Bundle: bundle, Profile: profile, Before: existing, After: library, Rules: convert.SettingRules()}).Markdown()
+		if err != nil {
+			return err
+		}
+		if err := c.reports.WriteFiles(*comparison, files); err != nil {
+			return err
+		}
 	}
 	fmt.Printf("%s %s: %d models, %d printers, %d processes, %d filaments\n", library.Vendor, library.Version,
 		len(library.Models), len(library.Printers), len(library.Prints), len(library.Filaments))

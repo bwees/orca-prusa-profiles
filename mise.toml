@@ -30,7 +30,7 @@ set -euo pipefail
 bundle=$(find build/bundles/PrusaResearch -name '*.ini' | sort -V | tail -1)
 git -C build/orca checkout --quiet -- resources
 git -C build/orca clean -fdq resources
-go run ./cmd/orca-profiles convert -source "$bundle" -profiles build/orca/resources/profiles -links build/links.json
+go run ./cmd/orca-profiles convert -source "$bundle" -profiles build/orca/resources/profiles -links build/links.json -report build/report
 cd build/orca
 for command in normalize update-index generate-id; do
   python3 scripts/orca_profile_tool.py "$command" --vendor Prusa | tail -1

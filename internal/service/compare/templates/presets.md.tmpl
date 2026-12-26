@@ -1,0 +1,43 @@
+# {{title .Kind}}
+
+- **Updated:** the name stays, and the values come from Prusa.
+- **Kept:** Prusa has no such preset. A kept machine uses the values of the related Prusa machines.
+- **New:** OrcaSlicer does not have this preset now.
+- ***not set*:** the preset has no value, and OrcaSlicer uses its default.
+
+## Mapping
+
+| OrcaSlicer preset | Prusa preset | Status | Changed values | Printers that it no longer covers |
+|---|---|---|--:|---|
+{{- range .Presets}}
+| {{.Name}} | {{or (join .Sources "<br>") "none"}} | {{.Status}} | {{if ne .Status "New"}}{{len .Changes}}{{end}} | {{join .LostPrinters "<br>"}} |
+{{- end}}
+
+## Changed values
+{{range $group := .Groups}}
+### {{or .Name "Other"}}
+
+<details><summary>{{.Presets}} presets, {{len .Changes}} changes</summary>
+
+| Setting | OrcaSlicer now | New | Presets |
+|---|---|---|---|
+{{- range .Changes}}{{if not (isText .Change)}}
+| `{{.Setting}}` | {{value .Before}} | {{value .After}} | {{names .Presets $group.Presets}} |
+{{- end}}{{end}}
+{{range .Changes}}{{if isText .Change}}
+**`{{.Setting}}`**: {{names .Presets $group.Presets}}
+
+````diff
+{{diff .Change}}````
+{{end}}{{end}}
+</details>
+{{end}}
+## Settings that OrcaSlicer did not set before
+
+The converter writes each value of the PrusaSlicer preset. Until now, OrcaSlicer used its default for these settings.
+
+| Setting | Presets | Most frequent value |
+|---|--:|---|
+{{- range .NewlySet}}
+| `{{.Setting}}` | {{.Presets}} | {{value .Example.After}} |
+{{- end}}

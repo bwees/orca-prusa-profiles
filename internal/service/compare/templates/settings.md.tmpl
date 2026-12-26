@@ -1,0 +1,30 @@
+# Setting mapping
+
+The converter calculates the settings that these tables do not contain. The README has the most important ones.
+{{range $kind := .Kinds}}{{$rules := rules $.Rules .Kind}}
+## {{title .Kind}}
+
+### Direct mapping
+
+| PrusaSlicer | OrcaSlicer |
+|---|---|
+{{- range $rules}}{{if and .Source .Target}}
+| `{{.Source}}` | `{{.Target}}` |
+{{- end}}{{end}}
+
+### No OrcaSlicer setting
+
+| PrusaSlicer | Reason |
+|---|---|
+{{- range $rules}}{{if .Reason}}
+| `{{.Source}}` | {{.Reason}} |
+{{- end}}{{end}}
+
+### Fixed value
+
+| OrcaSlicer | Value |
+|---|---|
+{{- range $rules}}{{if not .Source}}
+| `{{.Target}}` | {{value .Value}} |
+{{- end}}{{end}}
+{{end}}

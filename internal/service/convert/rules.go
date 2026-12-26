@@ -3,6 +3,8 @@ package convert
 import (
 	_ "embed"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/bwees/orca-prusa-profiles/internal/domain"
@@ -47,6 +49,23 @@ func (r ruleSet) kind(kind domain.Kind) kindRules {
 	default:
 		return r.Filament
 	}
+}
+
+func SettingRules() []domain.SettingRule {
+	var result []domain.SettingRule
+	for _, kind := range []domain.Kind{domain.KindPrinter, domain.KindPrint, domain.KindFilament} {
+		table := rules.kind(kind)
+		for _, name := range slices.Sorted(maps.Keys(table.Rename)) {
+			result = append(result, domain.SettingRule{Kind: kind, Source: name, Target: table.Rename[name]})
+		}
+		for _, name := range slices.Sorted(maps.Keys(table.Drop)) {
+			result = append(result, domain.SettingRule{Kind: kind, Source: name, Reason: table.Drop[name]})
+		}
+		for _, name := range slices.Sorted(maps.Keys(table.Constant)) {
+			result = append(result, domain.SettingRule{Kind: kind, Target: name, Value: table.Constant[name]})
+		}
+	}
+	return result
 }
 
 type source struct {

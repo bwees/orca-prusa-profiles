@@ -16,11 +16,13 @@ mise run verify    # compare the two slicers
 
 - `build/orca` is an OrcaSlicer checkout. Its `git diff` is the content for a pull request.
 - `convert` increases the vendor version, writes the preset identifiers, and runs the OrcaSlicer profile check.
+- `convert` also writes a comparison with the current OrcaSlicer profiles into `build/report`: the machine mapping, the changed values, and the setting mapping.
 - `verify` uses the binaries in `PRUSA_SLICER` and `ORCA_SLICER`. It writes one comparison for each case into `build/verification`.
 - `mise run verify -- -focus print` slices each process one time. `-focus filament` does the same for each filament.
 - `mise run verify -- -names 'CORE One' -keep-gcode` slices only the matching presets and keeps the G-code files.
 - `mise run verify -- -supports` slices with automatic supports.
 - GitHub Actions runs `test`, `sources` and `convert`. Extract its `orca-prusa-profiles` artifact into the `resources` directory of OrcaSlicer.
+- The page of the CI run shows the summary of the comparison. The `conversion-report` artifact has all the files.
 
 For PrusaSlicer 3, use the vendor file and its configuration:
 
@@ -37,6 +39,7 @@ go run ./cmd/orca-profiles convert -config bundles/prusa-3.yaml \
 | Read | `internal/repository/prusaini`, `prusayaml` | Resolves the inheritance and finds the compatible printers of each preset |
 | Translate | `internal/service/convert` | Changes names, values and G-code with `rules.yaml` |
 | Write | `internal/repository/orcatree` | Reads the existing vendor directory, and writes the new one with shared base presets |
+| Compare | `internal/service/compare` | Compares the old and the new profiles, and makes the Markdown report |
 | Verify | `internal/service/verify`, `internal/gcode` | Runs the two slicers and compares speed, flow, fan, acceleration and G-code blocks |
 
 - **An unknown setting stops the conversion.** `internal/service/convert/rules.yaml` contains a rule for each setting, or the reason why OrcaSlicer cannot use it.

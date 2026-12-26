@@ -15,7 +15,7 @@ type DiffLine struct {
 	Text      string        `json:"text"`
 }
 
-func diffLines(reference, candidate []string) []DiffLine {
+func DiffLines(reference, candidate []string) []DiffLine {
 	common := commonLengths(reference, candidate)
 	var lines []DiffLine
 	i, j := 0, 0

@@ -1,0 +1,53 @@
+# {{.After.Vendor}} profile conversion
+
+- **PrusaSlicer bundle:** {{.Bundle.Version}}
+- **OrcaSlicer profile version:** {{.Before.Version}} to {{.After.Version}}
+
+This report compares the current OrcaSlicer profiles with the converted profiles. The `conversion-report` artifact contains all the changes.
+
+## Presets
+
+| | In OrcaSlicer now | Updated from Prusa | Kept, no Prusa source | New | Total | Cover fewer printers |
+|---|--:|--:|--:|--:|--:|--:|
+{{- range .Kinds}}
+| {{title .Kind}} | {{.Before}} | {{count .Counts "Updated"}} | {{count .Counts "Kept"}} | {{count .Counts "New"}} | {{len .Presets}} | {{.Narrowed}} |
+{{- end}}
+
+## Machine mapping
+
+`machines.md` has the Prusa preset of each nozzle.
+
+| OrcaSlicer machine | Prusa printer | Nozzles | Status |
+|---|---|---|---|
+{{- range .Models}}
+| {{.Name}} | {{or .Source "none"}} | {{join .Nozzles ", "}} | {{.Status}} |
+{{- end}}
+{{range .Kinds}}
+## Most frequent changes: {{title .Kind}}
+
+{{with frequent .Changed -}}
+| Setting | Presets | Most frequent change |
+|---|--:|---|
+{{- range .}}
+| `{{.Setting}}` | {{.Presets}} | {{if isText .Example}}text, see the detail file{{else}}{{value .Example.Before}} to {{value .Example.After}}{{end}} |
+{{- end}}
+{{- else}}No changes.{{end}}
+{{end}}
+## Intentional differences from Prusa
+
+The README has the unit conversions and the known differences between the slicers.
+
+| Preset names (pattern) | Setting | Reason |
+|---|---|---|
+{{- range .Profile.Overrides}}
+| {{value .Names}} | {{range $key, $value := .Settings}}`{{$key}}` = {{value $value}}<br>{{end}}{{if .AddedPrinters.Pattern}}compatible printers{{end}} | {{.Reason}} |
+{{- end}}
+{{- range .Profile.Patches}}
+| {{value .Printers}} | `{{.Setting}}` | {{.Reason}} |
+{{- end}}
+{{- with .Profile.ChamberWait}}{{if .Printers}}
+| {{value .Printers}} | wait for the chamber | {{.Reason}} |
+{{- end}}{{end}}
+{{- range $material, $temperature := .Profile.ChamberTargets}}
+| {{$material}} without a chamber temperature | `M141 S{{$temperature}}` | The filament gets the chamber temperature of the Prusa filaments. |
+{{- end}}

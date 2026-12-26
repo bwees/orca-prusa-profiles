@@ -89,9 +89,9 @@ func Compare(reference, candidate Report, tolerance Tolerance) Comparison {
 		Candidate:   candidate.Slicer,
 		Differences: tolerance.differences(reference, candidate),
 		Blocks: append([]BlockDiff{
-			{blockStart, diffLines(reference.Start, candidate.Start)},
-			{blockEnd, diffLines(reference.End, candidate.End)},
-			{blockSettings, diffLines(reference.settingsAfterStart(), candidate.settingsAfterStart())},
+			{blockStart, DiffLines(reference.Start, candidate.Start)},
+			{blockEnd, DiffLines(reference.End, candidate.End)},
+			{blockSettings, DiffLines(reference.settingsAfterStart(), candidate.settingsAfterStart())},
 		}, diffToolChanges(reference.ToolChanges, candidate.ToolChanges)...),
 	}
 }
@@ -217,12 +217,12 @@ func diffToolChanges(reference, candidate []ToolChange) []BlockDiff {
 	for _, block := range slices.Sorted(maps.Keys(blocks)) {
 		before, after := references[block], candidates[block]
 		if len(before) == 0 || len(after) == 0 {
-			diffs = append(diffs, BlockDiff{block, diffLines(slices.Concat(before...), slices.Concat(after...))})
+			diffs = append(diffs, BlockDiff{block, DiffLines(slices.Concat(before...), slices.Concat(after...))})
 			continue
 		}
 		var known [][]DiffLine
 		for i := range min(len(before), len(after)) {
-			lines := diffLines(before[i], after[i])
+			lines := DiffLines(before[i], after[i])
 			if !slices.ContainsFunc(known, func(other []DiffLine) bool { return slices.Equal(other, lines) }) {
 				known = append(known, lines)
 				diffs = append(diffs, BlockDiff{block, lines})
