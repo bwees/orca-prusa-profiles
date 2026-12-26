@@ -1,0 +1,33 @@
+package domain
+
+type Rewrite struct {
+	Pattern string `yaml:"pattern"`
+	Replace string `yaml:"replace"`
+}
+
+type Override struct {
+	Names    string            `yaml:"names"`
+	Kind     Kind              `yaml:"kind"`
+	Settings map[string]string `yaml:"settings"`
+	Reason   string            `yaml:"reason"`
+}
+
+type Patch struct {
+	Printers string `yaml:"printers"`
+	Setting  string `yaml:"setting"`
+	Find     string `yaml:"find"`
+	Replace  string `yaml:"replace"`
+	Reason   string `yaml:"reason"`
+}
+
+type Profile struct {
+	Vendor        string            `yaml:"vendor"`
+	Scope         Scope             `yaml:"scope"`
+	Models        map[string]string `yaml:"models"`
+	ModelFamily   string            `yaml:"model_family"`
+	PresetGroups  []string          `yaml:"preset_groups"`
+	PrintNames    []Rewrite         `yaml:"print_names"`
+	FilamentNames []Rewrite         `yaml:"filament_names"`
+	Overrides     []Override        `yaml:"overrides"`
+	Patches       []Patch           `yaml:"patches"`
+}

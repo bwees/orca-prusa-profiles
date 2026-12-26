@@ -1,0 +1,361 @@
+gcode_rename:
+  first_layer_temperature: nozzle_temperature_initial_layer
+  first_layer_height: initial_layer_print_height
+  wipe_tower: enable_prime_tower
+  retract_lift: z_hop
+
+printer:
+  rename:
+    bed_shape: printable_area
+    before_layer_gcode: before_layer_change_gcode
+    between_objects_gcode: printing_by_object_gcode
+    cooling_tube_length: cooling_tube_length
+    cooling_tube_retraction: cooling_tube_retraction
+    deretract_speed: deretraction_speed
+    end_gcode: machine_end_gcode
+    extra_loading_move: extra_loading_move
+    extruder_clearance_radius: extruder_clearance_radius
+    extruder_colour: extruder_colour
+    extruder_offset: extruder_offset
+    gcode_flavor: gcode_flavor
+    high_current_on_filament_swap: high_current_on_filament_swap
+    host_type: host_type
+    layer_gcode: layer_change_gcode
+    machine_max_acceleration_e: machine_max_acceleration_e
+    machine_max_acceleration_extruding: machine_max_acceleration_extruding
+    machine_max_acceleration_retracting: machine_max_acceleration_retracting
+    machine_max_acceleration_travel: machine_max_acceleration_travel
+    machine_max_acceleration_x: machine_max_acceleration_x
+    machine_max_acceleration_y: machine_max_acceleration_y
+    machine_max_acceleration_z: machine_max_acceleration_z
+    machine_max_feedrate_e: machine_max_speed_e
+    machine_max_feedrate_x: machine_max_speed_x
+    machine_max_feedrate_y: machine_max_speed_y
+    machine_max_feedrate_z: machine_max_speed_z
+    machine_max_jerk_e: machine_max_jerk_e
+    machine_max_jerk_x: machine_max_jerk_x
+    machine_max_jerk_y: machine_max_jerk_y
+    machine_max_jerk_z: machine_max_jerk_z
+    machine_max_junction_deviation: machine_max_junction_deviation
+    machine_min_extruding_rate: machine_min_extruding_rate
+    machine_min_travel_rate: machine_min_travel_rate
+    max_layer_height: max_layer_height
+    max_print_height: printable_height
+    min_layer_height: min_layer_height
+    nozzle_diameter: nozzle_diameter
+    parking_pos_retraction: parking_pos_retraction
+    pause_print_gcode: machine_pause_gcode
+    printer_technology: printer_technology
+    retract_before_travel: retraction_minimum_travel
+    retract_before_wipe: retract_before_wipe
+    retract_layer_change: retract_when_changing_layer
+    retract_length: retraction_length
+    retract_length_toolchange: retract_length_toolchange
+    retract_lift_above: retract_lift_above
+    retract_lift_below: retract_lift_below
+    retract_restart_extra: retract_restart_extra
+    retract_restart_extra_toolchange: retract_restart_extra_toolchange
+    retract_speed: retraction_speed
+    start_gcode: machine_start_gcode
+    template_custom_gcode: template_custom_gcode
+    thumbnails_format: thumbnails_format
+    travel_slope: travel_slope
+    use_firmware_retraction: use_firmware_retraction
+    use_relative_e_distances: use_relative_e_distances
+    wipe: wipe
+    z_offset: z_offset
+  constant:
+    auxiliary_fan: "0"
+    purge_in_prime_tower: "0"
+    scan_first_layer: "0"
+    support_multi_bed_types: "1"
+    wipe_tower_type: type2
+  drop:
+    autoemit_temperature_commands: OrcaSlicer always adds the temperature commands that the start G-code does not contain.
+    bed_custom_model: The machine model file gives the bed model.
+    bed_custom_texture: The machine model file gives the bed texture.
+    binary_gcode: OrcaSlicer writes text G-code only.
+    custom_parameters_printer: OrcaSlicer has no custom parameters.
+    octoprint_apikey: This is user data.
+    octoprint_host: This is user data.
+    prefer_clockwise_movements: OrcaSlicer selects the wall direction in the process preset.
+    printer_settings_id: OrcaSlicer writes this value.
+    printer_vendor: The vendor file gives the vendor.
+    printer_variant: The converter calculates the nozzle variant.
+    serial_port: OrcaSlicer has no serial port connection.
+    serial_speed: OrcaSlicer has no serial port connection.
+    silent_mode: OrcaSlicer shows the second machine limit column when it exists.
+    travel_lift_before_obstacle: OrcaSlicer has no lift before an obstacle.
+    use_volumetric_e: OrcaSlicer has no volumetric extrusion mode.
+    used_filament_compensation: OrcaSlicer has no correction for the filament use estimate.
+    variable_layer_height: OrcaSlicer always permits variable layer heights.
+
+print:
+  rename:
+    arc_fitting: enable_arc_fitting
+    avoid_crossing_perimeters: reduce_crossing_wall
+    avoid_crossing_perimeters_max_detour: max_travel_detour_distance
+    automatic_infill_combination_max_layer_height: infill_combination_max_layer_height
+    bottom_fill_pattern: bottom_surface_pattern
+    bottom_solid_layers: bottom_shell_layers
+    bottom_solid_min_thickness: bottom_shell_thickness
+    bridge_acceleration: bridge_acceleration
+    bridge_angle: bridge_angle
+    bridge_flow_ratio: bridge_flow
+    bridge_speed: bridge_speed
+    brim_separation: brim_object_gap
+    brim_type: brim_type
+    brim_width: brim_width
+    complete_objects: print_sequence
+    default_acceleration: default_acceleration
+    dont_support_bridges: bridge_no_support
+    draft_shield: draft_shield
+    elefant_foot_compensation: elefant_foot_compensation
+    ensure_vertical_shell_thickness: ensure_vertical_shell_thickness
+    external_perimeter_acceleration: outer_wall_acceleration
+    external_perimeters_first: wall_sequence
+    extra_perimeters_on_overhangs: extra_perimeters_on_overhangs
+    fill_angle: infill_direction
+    fill_density: sparse_infill_density
+    fill_pattern: sparse_infill_pattern
+    first_layer_acceleration: initial_layer_acceleration
+    fuzzy_skin: fuzzy_skin
+    fuzzy_skin_point_dist: fuzzy_skin_point_distance
+    fuzzy_skin_thickness: fuzzy_skin_thickness
+    gap_fill_enabled: gap_fill_target
+    gcode_comments: gcode_comments
+    gcode_resolution: resolution
+    infill_acceleration: sparse_infill_acceleration
+    infill_anchor: infill_anchor
+    infill_anchor_max: infill_anchor_max
+    infill_first: is_infill_first
+    interface_shells: interface_shells
+    interlocking_beam: interlocking_beam
+    interlocking_beam_layer_count: interlocking_beam_layer_count
+    interlocking_beam_width: interlocking_beam_width
+    interlocking_boundary_avoidance: interlocking_boundary_avoidance
+    interlocking_depth: interlocking_depth
+    interlocking_orientation: interlocking_orientation
+    ironing_flowrate: ironing_flow
+    ironing_spacing: ironing_spacing
+    ironing_speed: ironing_speed
+    layer_height: layer_height
+    max_volumetric_extrusion_rate_slope_positive: max_volumetric_extrusion_rate_slope
+    min_bead_width: min_bead_width
+    min_feature_size: min_feature_size
+    min_skirt_length: min_skirt_length
+    mmu_segmented_region_interlocking_depth: mmu_segmented_region_interlocking_depth
+    mmu_segmented_region_max_width: mmu_segmented_region_max_width
+    notes: notes
+    only_one_perimeter_first_layer: only_one_wall_first_layer
+    only_retract_when_crossing_perimeters: reduce_infill_retraction
+    ooze_prevention: ooze_prevention
+    output_filename_format: filename_format
+    overhangs: detect_overhang_wall
+    perimeter_acceleration: inner_wall_acceleration
+    perimeter_generator: wall_generator
+    perimeters: wall_loops
+    post_process: post_process
+    raft_contact_distance: raft_contact_distance
+    raft_expansion: raft_expansion
+    raft_first_layer_density: raft_first_layer_density
+    raft_first_layer_expansion: raft_first_layer_expansion
+    raft_layers: raft_layers
+    scarf_seam_entire_loop: seam_slope_entire_loop
+    scarf_seam_length: seam_slope_min_length
+    scarf_seam_on_inner_perimeters: seam_slope_inner_walls
+    scarf_seam_only_on_smooth: seam_slope_conditional
+    scarf_seam_placement: seam_slope_type
+    scarf_seam_start_height: seam_slope_start_height
+    seam_gap_distance: seam_gap
+    seam_position: seam_position
+    single_extruder_multi_material_priming: single_extruder_multi_material_priming
+    skirt_distance: skirt_distance
+    skirt_height: skirt_height
+    skirts: skirt_loops
+    slice_closing_radius: slice_closing_radius
+    slicing_mode: slicing_mode
+    solid_infill_acceleration: internal_solid_infill_acceleration
+    solid_infill_below_area: minimum_sparse_infill_area
+    spiral_vase: spiral_mode
+    staggered_inner_seams: staggered_inner_seams
+    standby_temperature_delta: standby_temperature_delta
+    support_material: enable_support
+    support_material_angle: support_angle
+    support_material_bottom_interface_layers: support_interface_bottom_layers
+    support_material_buildplate_only: support_on_build_plate_only
+    support_material_contact_distance: support_top_z_distance
+    support_material_enforce_layers: enforce_support_layers
+    support_material_extruder: support_filament
+    support_material_interface_contact_loops: support_interface_loop_pattern
+    support_material_interface_extruder: support_interface_filament
+    support_material_interface_layers: support_interface_top_layers
+    support_material_interface_pattern: support_interface_pattern
+    support_material_pattern: support_base_pattern
+    support_material_spacing: support_base_pattern_spacing
+    support_material_speed: support_speed
+    support_material_threshold: support_threshold_angle
+    support_tree_angle: tree_support_branch_angle_organic
+    support_tree_angle_slow: tree_support_angle_slow
+    support_tree_branch_diameter: tree_support_branch_diameter_organic
+    support_tree_branch_diameter_angle: tree_support_branch_diameter_angle
+    support_tree_branch_distance: tree_support_branch_distance_organic
+    support_tree_tip_diameter: tree_support_tip_diameter
+    support_tree_top_rate: tree_support_top_rate
+    thick_bridges: thick_bridges
+    thin_walls: detect_thin_wall
+    toolchange_ordering: toolchange_ordering
+    top_fill_pattern: top_surface_pattern
+    top_one_perimeter_type: only_one_wall_top
+    top_solid_infill_acceleration: top_surface_acceleration
+    top_solid_layers: top_shell_layers
+    top_solid_min_thickness: top_shell_thickness
+    travel_acceleration: travel_acceleration
+    travel_speed: travel_speed
+    travel_speed_z: travel_speed_z
+    wall_distribution_count: wall_distribution_count
+    wall_transition_angle: wall_transition_angle
+    wall_transition_filter_deviation: wall_transition_filter_deviation
+    wall_transition_length: wall_transition_length
+    wipe_into_infill: flush_into_infill
+    wipe_into_objects: flush_into_objects
+    wipe_tower: enable_prime_tower
+    wipe_tower_acceleration: prime_tower_acceleration
+    wipe_tower_bridging: wipe_tower_bridging
+    wipe_tower_brim_width: prime_tower_brim_width
+    wipe_tower_cone_angle: wipe_tower_cone_angle
+    wipe_tower_extra_flow: wipe_tower_extra_flow
+    wipe_tower_extra_spacing: wipe_tower_extra_spacing
+    wipe_tower_extruder: wipe_tower_filament
+    wipe_tower_no_sparse_layers: wipe_tower_no_sparse_layers
+    wipe_tower_width: prime_tower_width
+  constant:
+    bridge_density: 100%
+    bridge_line_width: "0"
+    detect_narrow_internal_solid_infill: "0"
+    initial_layer_travel_acceleration: 100%
+    initial_layer_travel_speed: 100%
+    internal_bridge_speed: 100%
+    min_width_top_surface: 100%
+    precise_outer_wall: "0"
+    role_based_wipe_speed: "0"
+    slow_down_layers: "0"
+    small_perimeter_threshold: "6.5"
+    support_remove_small_overhang: "0"
+    thick_internal_bridges: "1"
+    wipe_speed: 80%
+    wipe_tower_wall_type: cone
+  drop:
+    avoid_crossing_curled_overhangs: OrcaSlicer has no travel detour around curled overhangs.
+    bed_temperature_extruder: OrcaSlicer selects the bed temperature with a machine option.
+    colorprint_heights: This is project data.
+    custom_parameters_print: OrcaSlicer has no custom parameters.
+    duplicate_distance: This is a tool of the PrusaSlicer window.
+    external_fill_pattern: PrusaSlicer ignores this old option.
+    extra_perimeters: PrusaSlicer 2.8 and later ignore this option when the value is 0.
+    extrusion_axis: The two slicers use the E axis.
+    first_layer_acceleration_over_raft: OrcaSlicer uses the acceleration of the feature above a raft.
+    first_layer_speed_over_raft: OrcaSlicer uses the speed of the feature above a raft.
+    gcode_substitutions: OrcaSlicer has no G-code substitutions.
+    infill_only_where_needed: PrusaSlicer ignores this old option.
+    max_volumetric_extrusion_rate_slope_negative: OrcaSlicer has one slope for the two directions.
+    max_volumetric_speed: OrcaSlicer has a volumetric speed limit in the filament preset only.
+    over_bridge_speed: OrcaSlicer has no speed for the solid layer above a bridge.
+    print_settings_id: OrcaSlicer writes this value.
+    resolution: OrcaSlicer has no simplification of the source model.
+    support_material_closing_radius: OrcaSlicer always uses 2 mm.
+    support_tree_branch_diameter_double_wall: OrcaSlicer selects the wall count of tree supports.
+    "top solid_infill_speed": The source file has an option name with an error.
+    travel_short_distance_acceleration: OrcaSlicer has one travel acceleration.
+    wipe_tower_rotation_angle: This is project data.
+    wipe_tower_x: This is project data.
+    wipe_tower_y: This is project data.
+    wiping_volumes_matrix: This is project data.
+    wiping_volumes_use_custom_matrix: This is project data.
+
+filament:
+  rename:
+    chamber_minimal_temperature: chamber_minimal_temperature
+    chamber_temperature: chamber_temperature
+    end_filament_gcode: filament_end_gcode
+    extrusion_multiplier: filament_flow_ratio
+    fan_always_on: reduce_fan_stop_start_freq
+    fan_below_layer_time: fan_cooling_layer_time
+    filament_colour: default_filament_colour
+    filament_cooling_final_speed: filament_cooling_final_speed
+    filament_cooling_initial_speed: filament_cooling_initial_speed
+    filament_cooling_moves: filament_cooling_moves
+    filament_cost: filament_cost
+    filament_density: filament_density
+    filament_deretract_speed: filament_deretraction_speed
+    filament_diameter: filament_diameter
+    filament_flush_speed: filament_flush_volumetric_speed
+    filament_flush_volume: filament_prime_volume
+    filament_loading_speed: filament_loading_speed
+    filament_loading_speed_start: filament_loading_speed_start
+    filament_max_volumetric_speed: filament_max_volumetric_speed
+    filament_minimal_purge_on_wipe_tower: filament_minimal_purge_on_wipe_tower
+    filament_multitool_ramming: filament_multitool_ramming
+    filament_multitool_ramming_flow: filament_multitool_ramming_flow
+    filament_multitool_ramming_volume: filament_multitool_ramming_volume
+    filament_notes: filament_notes
+    filament_ramming_parameters: filament_ramming_parameters
+    filament_retract_before_travel: filament_retraction_minimum_travel
+    filament_retract_before_wipe: filament_retract_before_wipe
+    filament_retract_layer_change: filament_retract_when_changing_layer
+    filament_retract_length: filament_retraction_length
+    filament_retract_length_toolchange: filament_retract_length_toolchange
+    filament_retract_lift_above: filament_retract_lift_above
+    filament_retract_lift_below: filament_retract_lift_below
+    filament_retract_restart_extra: filament_retract_restart_extra
+    filament_retract_restart_extra_toolchange: filament_retract_restart_extra_toolchange
+    filament_retract_speed: filament_retraction_speed
+    filament_soluble: filament_soluble
+    filament_stamping_distance: filament_stamping_distance
+    filament_stamping_loading_speed: filament_stamping_loading_speed
+    filament_toolchange_delay: filament_toolchange_delay
+    filament_type: filament_type
+    filament_unloading_speed: filament_unloading_speed
+    filament_unloading_speed_start: filament_unloading_speed_start
+    filament_vendor: filament_vendor
+    filament_wipe: filament_wipe
+    first_layer_temperature: nozzle_temperature_initial_layer
+    full_fan_speed_layer: full_fan_speed_layer
+    min_fan_speed: fan_min_speed
+    min_print_speed: slow_down_min_speed
+    slowdown_below_layer_time: slow_down_layer_time
+    start_filament_gcode: filament_start_gcode
+    temperature: nozzle_temperature
+  constant:
+    activate_chamber_temp_control: "0"
+    additional_cooling_fan_speed: "0"
+    enable_overhang_bridge_fan: "1"
+    internal_bridge_fan_speed: "-1"
+  drop:
+    cooling_perimeter_transition_distance: OrcaSlicer has no speed transition along a wall.
+    cooling_slowdown_logic: OrcaSlicer slows down all the features of a layer in the same way.
+    custom_parameters_filament: OrcaSlicer has no custom parameters.
+    filament_infill_max_crossing_speed: OrcaSlicer has no infill speed limit in the filament preset.
+    filament_infill_max_speed: OrcaSlicer has no infill speed limit in the filament preset.
+    filament_seam_gap_distance: OrcaSlicer has no seam gap in the filament preset.
+    filament_settings_id: OrcaSlicer writes this value.
+    filament_spool_weight: OrcaSlicer has no spool weight in the filament preset.
+    filament_travel_lift_before_obstacle: OrcaSlicer has no lift before an obstacle.
+    filament_travel_slope: OrcaSlicer has a travel slope in the machine preset only.
+
+values:
+  enable_arc_fitting: {emit_center: enabled}
+  sparse_infill_pattern: {stars: tri-hexagon}
+  top_surface_pattern: {monotoniclines: monotonicline}
+  bottom_surface_pattern: {monotoniclines: monotonicline}
+  brim_type: {}
+  draft_shield: {limited: enabled}
+  ensure_vertical_shell_thickness: {"0": none, disabled: none, partial: ensure_critical_only, "1": ensure_all, enabled: ensure_all}
+  gap_fill_target: {"0": nowhere, "1": everywhere}
+  only_one_wall_top: {none: "0", top: "1", topmost: "1"}
+  print_sequence: {"0": by layer, "1": by object}
+  seam_position: {rear: back}
+  seam_slope_type: {nowhere: none, contours: external, everywhere: all}
+  toolchange_ordering: {optimized: default}
+  wall_sequence: {"0": inner wall/outer wall, "1": outer wall/inner wall}
+  filament_type: {FLEX: TPU}

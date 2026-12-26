@@ -1,0 +1,350 @@
+560 1072 344
+===== printer 267
+ autoemit_temperature_commands:Bool>None n1 def[1] 1
+ bed_shape:Points>None n7 def[0x0,200x0,200x200,0x] 0x0,250x0,250x210,0x21 | 0x0,360x0,360x360,0x36 | 0x0,250x0,250x220,0x22 | 0x0,300x0,300x300,0x30 | 0x0,180x0,180x180,0x18
+ before_layer_gcode:String>None n8 def[] ;BEFORE_LAYER_CHANGE\n | ;BEFORE_LAYER_CHANGE\n | ;BEFORE_LAYER_CHANGE\n | ;BEFORE_LAYER_CHANGE\n | ;BEFORE_LAYER_CHANGE\n
+ between_objects_gcode:String>None n1 def[] 
+ binary_gcode:Bool>None n1 def[0] 1
+ color_change_gcode:String>None n4 def[M600] M600\nG1 E0.3 F1500 ;  | M600 | M600\nG1 E0.4 F1500 ;  | M600\nG1 E0.5 F1500 ; 
+=cooling_tube_length:Float>Float n3 def[5] 20 | 10 | 5
+=cooling_tube_retraction:Float>Float n4 def[91.5] 45 | 40 | 30 | 91.5
+=default_filament_profile:Strings>Strings n44 def[-] Prusament PLA | "Prusament PLA @PG" | "Prusament PLA @XLIS" | "Prusament PLA @PGIS" | "Prusament PLA @COREON
+=default_print_profile:String>String n103 def[-] 0.20mm QUALITY @XL 0.4 | 0.20mm SPEED @XLIS 0.4 | 0.20mm NORMAL @0.6 noz | 0.40mm QUALITY @0.8 no | 0.15mm QUALITY @MK3
+ deretract_speed:Floats>None n16 def[0] 25 | 25,25,25,25,25 | 0 | 25,25 | 15
+ end_gcode:String>None n26 def[M104 S0 ; turn off t] G4 ; wait\n\n{if layer | {if layer_z < max_prin | {if layer_z < max_prin | {if layer_z < max_prin | {if layer_z < max_prin
+=extra_loading_move:Float>Float n3 def[-2] -52 | -25 | -13
+ extruder_clearance_height:Float>None n4 def[20] 21 | 20 | 13 | 33
+=extruder_clearance_radius:Float>Float n4 def[20] 45 | 67 | 75 | 35
+=extruder_colour:Strings>Strings n7 def[""] #FF8000;#DB5182;#3EC0F | "" | #FF8000;#DB5182 |  | #F58231;#1F77B4;#2CA02
+=extruder_offset:Points>Points n5 def[0x0] 0x0 | 0x0,0x0,0x0,0x0,0x0 | 0x0,0x0 | 0x0,0x0,0x0,0x0,0x0,0x | 0x0,0x0,0x0,0x0
+=gcode_flavor:Enum>Enum n2 def[reprap] marlin2 | marlin
+=high_current_on_filament_swap:Bool>Bool n2 def[0] 0 | 1
+=host_type:Enum>Enum n1 def[-] prusalink
+ layer_gcode:String>None n3 def[] ;AFTER_LAYER_CHANGE\n; | ;AFTER_LAYER_CHANGE\n; | ;AFTER_LAYER_CHANGE\n;
+ machine_limits_usage:Enum>None n1 def[time_estimate_only] emit_to_gcode
+ machine_max_acceleration_e:None>None n5 def[10000,5000] 2500,2500 | 5000,2500 | 10000 | 5000,5000 | 8000,8000
+=machine_max_acceleration_extruding:Floats>Floats n7 def[1500,1250] 4000,2500 | 7000,2500 | 6000,2500 | 2000 | 1250,1250
+=machine_max_acceleration_retracting:Floats>Floats n5 def[1500,1250] 2500,2500 | 1200,1200 | 1250,1250 | 1500 | 2500,1200
+=machine_max_acceleration_travel:Floats>Floats n7 def[1500,1250] 4000,2500 | 5000,2500 | 7000,2500 | 2500,2500 | 6000,2500
+ machine_max_acceleration_x:None>None n7 def[9000,1000] 4000,2500 | 7000,2500 | 10000,2500 | 9000 | 1000,960
+ machine_max_acceleration_y:None>None n7 def[9000,1000] 4000,2500 | 7000,2500 | 10000,2500 | 9000 | 1000,960
+ machine_max_acceleration_z:None>None n4 def[500,200] 200,200 | 400,200 | 500 | 400,400
+ machine_max_feedrate_e:None>None n4 def[120,120] 100,100 | 120,120 | 120 | 80,80
+ machine_max_feedrate_x:None>None n9 def[500,200] 400,140 | 300,160 | 350,160 | 500 | 200,100
+ machine_max_feedrate_y:None>None n9 def[500,200] 400,140 | 300,160 | 350,160 | 500 | 200,100
+ machine_max_feedrate_z:None>None n4 def[12,12] 12,12 | 40,40 | 12 | 15,15
+ machine_max_jerk_e:None>None n5 def[2.5,2.5] 10,10 | 4.5,4.5 | 4.5 | 5,5 | 2.5
+ machine_max_jerk_x:None>None n3 def[10,10] 8,8 | 10,8 | 10
+ machine_max_jerk_y:None>None n3 def[10,10] 8,8 | 10,8 | 10
+ machine_max_jerk_z:None>None n4 def[0.2,0.4] 2,2 | 0.2 | 0.4,0.4 | 2
+=machine_max_junction_deviation:Floats>Floats n1 def[0,0] 0.01,0.01
+=machine_min_extruding_rate:Floats>Floats n2 def[0,0] 0,0 | 0
+=machine_min_travel_rate:Floats>Floats n2 def[0,0] 0,0 | 0
+=max_layer_height:Floats>Floats n32 def[0] 0.40 | 0.6 | 0.15 | 0.32 | 0.25
+ max_print_height:Float>None n7 def[200] 360 | 220 | 210 | 270 | 200
+=min_layer_height:Floats>Floats n21 def[0.07] 0.07 | 0.05 | 0.15 | 0.2 | 0.07,0.07,0.07,0.07,0.
+ multimaterial_purging:Float>None n3 def[140] 140 | 80 | 240
+=nozzle_diameter:Floats>Floats n26 def[0.4] 0.4 | 0.6 | 0.8 | 0.25 | 0.4,0.4,0.4,0.4,0.4
+ nozzle_high_flow:Bools>None n9 def[0] 0 | 1 | 1,1,1,1,1 | 0,0,0,0,0 | 1,1
+ octoprint_apikey:None>None n1 def[-] 
+ octoprint_host:None>None n1 def[-] 
+=parking_pos_retraction:Float>Float n3 def[92] 84 | 85 | 92
+ pause_print_gcode:String>None n1 def[M601] M601
+ prefer_clockwise_movements:Bool>None n1 def[0] 0
+=printer_model:String>String n42 def[] COREONE | COREONEL | XLIS | XL2IS | XL5IS
+=printer_notes:String>String n33 def[] Don't remove the follo | Don't remove the follo | Do not remove the keyw | Do not remove the keyw | Do not remove the keyw
+=printer_settings_id:String>String n1 def[-] 
+=printer_technology:Enum>Enum n1 def[FFF] FFF
+=printer_variant:String>String n12 def[-] 0.4 | 0.6 | 0.25 | 0.8 | HF0.4
+ printer_vendor:String>None n1 def[-] 
+ remaining_times:Bool>None n1 def[0] 1
+ renamed_from:None>None n48 def[-] "Original Prusa MK4 In | "Original Prusa i3 MK3 | "Original Prusa i3 MK3 | "Original Prusa XL Inp | "Original Prusa XL - 2
+ retract_before_travel:Floats>None n7 def[2] 1.5 | 1 | 1.5,1.5,1.5,1.5,1.5 | 1.5,1.5 | 1.5,1.5,1.5,1.5,1.5,1.
+=retract_before_wipe:Percents>Percents n19 def[0%] 0% | 80% | 80 | 80%,80%,80%,80%,80% | 50%
+ retract_layer_change:Bools>None n5 def[0] 1 | 1,1,1,1,1,1,1,1 | 1,1,1,1 | 1,1,1,1,1 | 0
+ retract_length:Floats>None n19 def[2] 0.7 | 0.8 | 0.7,0.7,0.7,0.7,0.7 | 0.6 | 0.7,0.7
+=retract_length_toolchange:Floats>Floats n7 def[10] 0 | 4 | 1.2,1.2 | 1.2,1.2,1.2,1.2,1.2 | 0,0,0,0,0
+ retract_lift:Floats>None n20 def[0] 0.2 | 0.4 | 0.25 | 0.15 | 0.2,0.2,0.2,0.2,0.2
+=retract_lift_above:Floats>Floats n4 def[0] 0 | 0,0,0,0,0 | 0,0,0,0,0,0,0,0 | 0,0,0,0
+=retract_lift_below:Floats>Floats n15 def[0] 219 | 209 | 199 | 359 | 359,359
+=retract_restart_extra:Floats>Floats n4 def[0] 0 | 0,0,0,0,0 | 0,0,0,0,0,0,0,0 | 0,0,0,0
+=retract_restart_extra_toolchange:Floats>Floats n4 def[0] 0 | 0,0,0,0,0 | 0,0,0,0,0,0,0,0 | 0,0,0,0
+ retract_speed:Floats>None n17 def[40] 35 | 35,35,35,35,35 | 45 | 25 | 35,35
+ serial_port:None>None n1 def[-] 
+ serial_speed:None>None n1 def[-] 250000
+ silent_mode:Bool>None n2 def[1] 1 | 0
+=single_extruder_multi_material:Bool>Bool n2 def[0] 0 | 1
+ start_gcode:String>None n51 def[G28 ; home all axes\] M17 ; enable steppers\ | M17 ; enable steppers\ | M17 ; enable steppers\ | M17 ; enable steppers\ | M17 ; enable steppers\
+=thumbnails:String>String n3 def[] 16x16/QOI, 313x173/QOI | 160x120 | 16x16/QOI, 220x124/QOI
+=thumbnails_format:Enum>Enum n1 def[PNG] QOI
+ toolchange_gcode:String>None n4 def[]  | ; Change Tool[previous | {if layer_num >= 0 or  | {if layer_num >= 0 or 
+ travel_lift_before_obstacle:Bools>None n3 def[0] 0,0,0,0,0,0,0,0 | 0,0,0,0 | 0,0,0,0,0
+ travel_max_lift:Floats>None n5 def[0] 1.5 | 1.5,1.5,1.5,1.5,1.5 | 1.5,1.5 | 1.5,1.5,1.5,1.5,1.5,1. | 1.5,1.5,1.5,1.5
+ travel_ramping_lift:Bools>None n7 def[0] 1 | 1,1,1,1,1 | 1,1 | 0 | 1,1,1,1,1,1,1,1
+=travel_slope:Floats>Floats n5 def[0] 1 | 1,1,1,1,1 | 1,1 | 1,1,1,1,1,1,1,1 | 1,1,1,1
+=use_firmware_retraction:Bool>Bool n1 def[0] 0
+=use_relative_e_distances:Bool>Bool n1 def[0] 1
+ use_volumetric_e:Bool>None n1 def[0] 0
+ used_filament_compensation:Float>None n2 def[1] 0.95 | 0.955
+ variable_layer_height:Bool>None n1 def[1] 1
+=wipe:Bools>Bools n9 def[0] 1 | 1,1,1,1,1 | 0 | 1,1 | 0,0,0,0,0
+=z_offset:Float>Float n1 def[0] 0
+===== print 583
+ arc_fitting:Enum>None n1 def[disabled] emit_center
+ automatic_infill_combination_max_layer_height:FloatOrPercent>None n1 def[100%] 100%
+ avoid_crossing_perimeters:Bool>None n1 def[0] 0
+ avoid_crossing_perimeters_max_detour:FloatOrPercent>None n1 def[0] 50%
+ bottom_fill_pattern:Enum>None n1 def[monotonic] monotonic
+ bottom_solid_layers:Int>None n8 def[3] 3 | 4 | 5 | 7 | 6
+ bottom_solid_min_thickness:Float>None n4 def[0] 0.5 | 0.6 | 0.8 | 0.7
+=bridge_acceleration:Float>FloatsOrPercents n8 def[0] 1000 | 1500 | 800 | 300 | 500
+=bridge_angle:Float>Float n1 def[0] 0
+ bridge_flow_ratio:Float>None n6 def[1] 1 | 0.95 | 0.9 | 0.8 | 0.6
+=bridge_speed:Float>Floats n8 def[60] 40 | 30 | 25 | 22 | 50
+ brim_separation:Float>None n2 def[0] 0.1 | 0
+=brim_type:Enum>Enum n1 def[outer_only] outer_only
+=brim_width:Float>Float n2 def[0] 0 | 10
+=compatible_printers:Strings>Strings n1 def[-] 
+=compatible_printers_condition:String>String n148 def[-] printer_model=~/(COREO | printer_model=~/(COREO | printer_notes=~/.*PRIN | printer_model=="MK4" a | printer_model=~/(COREO
+ complete_objects:Bool>None n1 def[0] 0
+=default_acceleration:Float>Floats n8 def[0] 3000 | 2500 | 1000 | 2000 | 1250
+ dont_support_bridges:Bool>None n1 def[1] 0
+ dynamic_overhang_speeds:None>None n2 def[-] 30,20,15,15 | 35,20,15,15
+=elefant_foot_compensation:Float>Float n3 def[0] 0.2 | 0 | 0.1
+ enable_dynamic_overhang_speeds:Bool>None n1 def[0] 1
+=ensure_vertical_shell_thickness:Enum>Enum n2 def[enabled] 1 | enabled
+ external_fill_pattern:None>None n1 def[-] rectilinear
+ external_perimeter_acceleration:Float>None n16 def[0] 1500 | 2500 | 800 | 2000 | 3000
+ external_perimeter_extrusion_width:FloatOrPercent>None n17 def[0] 0.45 | 0.68 | 0.55 | 0.9 | 0.27
+ external_perimeter_speed:FloatOrPercent>None n25 def[50%] 45 | 200 | 40 | 35 | 120
+ external_perimeters_first:Bool>None n1 def[0] 0
+ extra_perimeters:Bool>None n1 def[1] 0
+ extrusion_width:FloatOrPercent>None n12 def[0] 0.45 | 0.68 | 0.55 | 0.9 | 0.27
+ fill_angle:Float>None n1 def[45] 45
+ fill_density:Percent>None n2 def[20%] 15% | 20%
+ fill_pattern:Enum>None n4 def[stars] grid | rectilinear | gyroid | cubic
+ first_layer_acceleration:Float>None n3 def[0] 500 | 600 | 800
+ first_layer_acceleration_over_raft:Float>None n1 def[0] 0
+ first_layer_extrusion_width:FloatOrPercent>None n12 def[200%] 0.5 | 0.68 | 0.55 | 1 | 0.4
+ first_layer_height:FloatOrPercent>None n3 def[0.35] 0.2 | 0.3 | 0.15
+ first_layer_infill_speed:FloatOrPercent>None n8 def[0] 100 | 70 | 55 | 35 | 60
+ first_layer_speed:FloatOrPercent>None n5 def[30] 40 | 45 | 20 | 30 | 25
+ first_layer_speed_over_raft:FloatOrPercent>None n1 def[30] 30
+ gap_fill_enabled:Bool>None n1 def[1] 1
+ gap_fill_speed:Float>None n16 def[20] 40 | 70 | 120 | 50 | 60
+=gcode_comments:Bool>Bool n1 def[0] 0
+=gcode_label_objects:Enum>Bool n2 def[disabled] firmware | 1
+ gcode_resolution:Float>None n4 def[0.0125] 0.008 | 0.0125 | 0.006 | 0.01
+ infill_acceleration:Float>None n11 def[0] 4000 | 2000 | 2500 | 3000 | 7000
+=infill_anchor:FloatOrPercent>FloatOrPercent n5 def[600%] 2.5 | 2 | 1 | 1.5 | 3
+=infill_anchor_max:FloatOrPercent>FloatOrPercent n3 def[50] 12 | 20 | 15
+ infill_every_layers:Int>None n1 def[1] 1
+ infill_extruder:Int>None n1 def[1] 1
+ infill_extrusion_width:FloatOrPercent>None n16 def[0] 0.45 | 0.68 | 0.55 | 0.9 | 0.27
+ infill_first:Bool>None n1 def[0] 0
+ infill_only_where_needed:Bool>None n1 def[-] 0
+ infill_overlap:FloatOrPercent>None n3 def[25%] 15% | 20% | 25%
+ infill_speed:Float>None n29 def[80] 200 | 100 | 120 | 140 | 60
+=interface_shells:Bool>Bool n1 def[0] 0
+=ironing_type:Enum>Enum n1 def[top] top
+=layer_height:Float>Float n18 def[0.3] 0.2 | 0.15 | 0.25 | 0.4 | 0.32
+ max_print_speed:Float>None n7 def[80] 200 | 300 | 100 | 150 | 80
+ max_volumetric_extrusion_rate_slope_negative:Float>None n1 def[0] 0
+ max_volumetric_extrusion_rate_slope_positive:Float>None n1 def[0] 0
+ max_volumetric_speed:Float>None n1 def[0] 0
+=min_bead_width:FloatOrPercent>Percent n3 def[85%] 85% | 90% | 95%
+=min_feature_size:FloatOrPercent>Percent n1 def[25%] 25%
+=min_skirt_length:Float>Float n1 def[0] 4
+=mmu_segmented_region_max_width:Float>Float n1 def[0] 5
+=notes:String>String n6 def[]  | Set your soluble extru | Set your soluble extru | Set your soluble extru | HT_HOTEND_HT
+ only_one_perimeter_first_layer:Bool>None n1 def[0] 1
+ only_retract_when_crossing_perimeters:Bool>None n1 def[0] 0
+=ooze_prevention:Bool>Bool n2 def[0] 0 | 1
+ output_filename_format:String>None n30 def[[input_filename_base] {input_filename_base}_ | {input_filename_base}_ | {input_filename_base}_ | {input_filename_base}_ | {input_filename_base}_
+ over_bridge_speed:FloatOrPercent>None n6 def[0] 50% | 0 | 40% | 35% | 70%
+ overhang_speed_0:FloatOrPercent>None n1 def[15] 15
+ overhang_speed_1:FloatOrPercent>None n3 def[15] 25 | 20 | 15
+ overhang_speed_2:FloatOrPercent>None n7 def[20] 30 | 25 | 50 | 40 | 35
+ overhang_speed_3:FloatOrPercent>None n11 def[25] 80% | 70% | 90% | 50 | 75%
+ overhangs:Bool>None n2 def[1] 1 | 0
+ perimeter_acceleration:Float>None n18 def[0] 2500 | 3000 | 2000 | 800 | 1000
+ perimeter_extruder:Int>None n1 def[1] 1
+ perimeter_extrusion_width:FloatOrPercent>None n17 def[0] 0.45 | 0.68 | 0.55 | 0.9 | 0.27
+ perimeter_generator:Enum>None n1 def[arachne] arachne
+ perimeter_speed:Float>None n31 def[60] 80 | 70 | 150 | 50 | 140
+ perimeters:Int>None n2 def[3] 2 | 3
+=post_process:Strings>Strings n1 def[] 
+=print_settings_id:String>String n1 def[-] 
+=raft_contact_distance:Float>Float n15 def[0.1] 0.25 | 0.2 | 0.15 | 0.1 | 0.18
+=raft_expansion:Float>Float n1 def[1.5] 1.5
+=raft_first_layer_density:Percent>Percent n2 def[90%] 90% | 95%
+=raft_first_layer_expansion:Float>Float n2 def[3] 3 | 2
+=raft_layers:Int>Int n1 def[0] 0
+ renamed_from:None>None n2 def[-] "0.20mm Input Shaper @ | "0.20mm SPEED @MINIIS"
+=resolution:Float>Float n1 def[0] 0
+=seam_position:Enum>Enum n2 def[aligned] aligned | nearest
+=single_extruder_multi_material_priming:Bool>Bool n2 def[1] 0 | 1
+=skirt_distance:Float>Float n3 def[6] 2 | 6 | 3
+=skirt_height:Int>Int n3 def[1] 3 | 1 | 2
+ skirts:Int>None n2 def[1] 0 | 1
+=slice_closing_radius:Float>Float n1 def[0.049] 0.049
+=small_perimeter_speed:FloatOrPercent>FloatsOrPercents n25 def[15] 45 | 170 | 25 | 40 | 120
+ solid_infill_acceleration:Float>None n15 def[0] 3000 | 2500 | 4000 | 1500 | 5000
+ solid_infill_below_area:Float>None n1 def[70] 0
+ solid_infill_every_layers:Int>None n1 def[0] 0
+ solid_infill_extruder:Int>None n1 def[1] 1
+ solid_infill_extrusion_width:FloatOrPercent>None n16 def[0] 0.45 | 0.68 | 0.55 | 0.9 | 0.27
+ solid_infill_speed:FloatOrPercent>None n28 def[20] 200 | 140 | 70 | 100 | 120
+ spiral_vase:Bool>None n1 def[0] 0
+=standby_temperature_delta:Int>Int n2 def[-5] -110 | -5
+ support_material:Bool>None n2 def[0] 1 | 0
+ support_material_angle:Float>None n1 def[0] 0
+ support_material_auto:Bool>None n2 def[1] 0 | 1
+ support_material_bottom_contact_distance:Float>None n3 def[0] 0 | 0.2 | 0.3
+ support_material_bottom_interface_layers:Int>None n3 def[-1] 0 | -1 | 2
+ support_material_buildplate_only:Bool>None n1 def[0] 0
+ support_material_closing_radius:Float>None n1 def[2] 2
+ support_material_contact_distance:Float>None n17 def[0.2] 0.25 | 0.2 | 0 | 0.17 | 0.22
+ support_material_enforce_layers:Int>None n1 def[0] 0
+ support_material_extruder:Int>None n5 def[1] 0 | 5 | 2 | 4 | 1
+ support_material_extrusion_width:FloatOrPercent>None n15 def[0] 0.4 | 0.5 | 0.25 | 0.65 | 0.3
+ support_material_interface_contact_loops:Bool>None n1 def[0] 0
+ support_material_interface_extruder:Int>None n4 def[1] 0 | 5 | 2 | 4
+ support_material_interface_layers:Int>None n4 def[3] 3 | 2 | 4 | 0
+ support_material_interface_pattern:Enum>None n2 def[rectilinear] auto | rectilinear
+ support_material_interface_spacing:Float>None n9 def[0] 0.2 | 0.25 | 0.22 | 0.35 | 0.1
+ support_material_interface_speed:FloatOrPercent>None n13 def[100%] 75% | 80% | 50% | 85% | 50
+ support_material_pattern:Enum>None n1 def[rectilinear] rectilinear
+ support_material_spacing:Float>None n6 def[2.5] 2 | 1 | 2.2 | 1.5 | 2.5
+ support_material_speed:Float>None n16 def[60] 120 | 80 | 70 | 50 | 110
+ support_material_style:Enum>None n2 def[grid] snug | grid
+ support_material_synchronize_layers:Bool>None n2 def[0] 0 | 1
+ support_material_threshold:Int>None n7 def[0] 40 | 50 | 45 | 35 | 60
+ support_material_with_sheath:Bool>None n2 def[1] 0 | 1
+ support_material_xy_spacing:FloatOrPercent>None n6 def[50%] 80% | 150% | 60% | 40% | 100%
+ support_tree_angle:Float>None n1 def[40] 40
+ support_tree_angle_slow:Float>None n2 def[25] 25 | 30
+ support_tree_branch_diameter:Float>None n1 def[2] 2
+ support_tree_branch_diameter_angle:Float>None n2 def[5] 5 | 3
+ support_tree_branch_diameter_double_wall:Float>None n2 def[3] 8 | 0
+ support_tree_branch_distance:Float>None n1 def[1] 1
+ support_tree_tip_diameter:Float>None n6 def[0.8] 0.8 | 1.2 | 1 | 0.5 | 1.6
+ support_tree_top_rate:Percent>None n2 def[15%] 30% | 20%
+=thick_bridges:Bool>Bool n2 def[1] 0 | 1
+ thin_walls:Bool>None n1 def[1] 0
+=toolchange_ordering:Enum>Enum n1 def[optimized] cyclic
+ top solid_infill_speed:None>None n1 def[-] 60
+ top_fill_pattern:Enum>None n1 def[monotonic] monotoniclines
+ top_infill_extrusion_width:FloatOrPercent>None n12 def[0] 0.5 | 0.42 | 0.55 | 0.4 | 0.3
+ top_one_perimeter_type:Enum>None n1 def[none] top
+ top_solid_infill_acceleration:Float>None n8 def[0] 2000 | 1000 | 1500 | 800 | 1200
+ top_solid_infill_speed:FloatOrPercent>None n17 def[15] 70 | 60 | 40 | 100 | 30
+ top_solid_layers:Int>None n10 def[3] 4 | 5 | 6 | 8 | 9
+ top_solid_min_thickness:Float>None n3 def[0] 0.7 | 0.9 | 1.2
+=travel_acceleration:Float>Floats n5 def[0] 4000 | 5000 | 7000 | 6000 | 3000
+ travel_short_distance_acceleration:Float>None n1 def[0] 250
+=travel_speed:Float>Floats n8 def[130] 300 | 400 | 350 | 500 | 180
+=travel_speed_z:Float>Floats n3 def[0] 12 | 8 | 10
+=wall_distribution_count:Int>Int n1 def[1] 1
+=wall_transition_angle:Float>Float n1 def[10] 10
+=wall_transition_filter_deviation:FloatOrPercent>Percent n1 def[25%] 25%
+=wall_transition_length:FloatOrPercent>Percent n1 def[100%] 100%
+ wipe_tower:Bool>None n2 def[0] 1 | 0
+ wipe_tower_acceleration:Float>None n1 def[0] 0
+=wipe_tower_bridging:Float>Float n5 def[10] 8 | 10 | 6 | 5 | 9
+ wipe_tower_brim_width:Float>None n3 def[2] 3 | 2 | 4
+=wipe_tower_cone_angle:Float>Float n1 def[0] 25
+=wipe_tower_extra_flow:Percent>Percent n3 def[100%] 250% | 200% | 100%
+=wipe_tower_extra_spacing:Percent>Percent n4 def[100%] 110% | 150 | 100% | 125%
+ wipe_tower_extruder:Int>None n3 def[0] 0 | 1 | 2
+=wipe_tower_no_sparse_layers:Bool>Bool n1 def[0] 0
+=wipe_tower_rotation_angle:None>Float n2 def[-] 90 | 0
+ wipe_tower_width:Float>None n1 def[60] 60
+=wipe_tower_x:None>Floats n1 def[-] 170
+=wipe_tower_y:None>Floats n2 def[-] 140 | 125
+ xy_size_compensation:Float>None n1 def[0] 0
+===== filament 7301
+ bed_temperature:Ints>None n20 def[0] 60 | 80 | 90 | 110 | 105
+ bridge_fan_speed:Ints>None n18 def[100] 100 | 50 | 25 | 20 | 60
+=chamber_minimal_temperature:Ints>Ints n5 def[0] 0 | 40 | 50 | 55 | 45
+=chamber_temperature:Ints>Ints n10 def[0] 20 | 55 | 35 | 30 | 0
+=compatible_printers:Strings>Strings n1 def[-] 
+=compatible_printers_condition:String>String n280 def[-] printer_model=~/(XLP1T | printer_model=~/(XL|XL | printer_model=~/(XLP1T | printer_model=~/(XL|XL | printer_model=~/(XLP1T
+=compatible_prints_condition:String>String n4 def[-] notes!~/.*HT_HOTEND_HT | notes=~/.*HT_HOTEND_HT | notes=~/.*HT_HOTEND_RE | 
+ cooling:Bools>None n2 def[1] 1 | 0
+ cooling_perimeter_transition_distance:Floats>None n2 def[0] 10 | 15
+ cooling_slowdown_logic:Enums>None n2 def[uniform_cooling] consistent_surface | uniform_cooling
+ disable_fan_first_layers:Ints>None n6 def[3] 1 | 3 | 4 | 5 | 6
+ enable_dynamic_fan_speeds:Bools>None n2 def[0] 1 | 0
+ end_filament_gcode:Strings>None n1 def["; Filament-specific] "; Filament-specific e
+ extrusion_multiplier:Floats>None n28 def[1] 1 | 1.1 | 0.98 | 0.95 | 1.05
+ fan_always_on:Bools>None n2 def[0] 1 | 0
+ fan_below_layer_time:Ints>None n17 def[60] 20 | 100 | 30 | 40 | 25
+ filament_abrasive:Bools>None n1 def[0] 1
+=filament_colour:Strings>Strings n29 def[#29B2B2] #FF8000 | #FFF2EC | #008000 | #BBBBBB | #4D9398
+=filament_cooling_final_speed:Floats>Floats n8 def[3.4] 2.5 | 3.5 | 3.4 | 1.5 | 0
+=filament_cooling_initial_speed:Floats>Floats n7 def[2.2] 5 | 10 | 2.2 | 0 | 3
+=filament_cooling_moves:Ints>Ints n6 def[4] 3 | 2 | 4 | 0 | 1
+=filament_cost:Floats>Floats n139 def[0]  | 27.82 | 0 | 22 | 25.4
+=filament_density:Floats>Floats n53 def[0] 1.24 | 1.27 | 1.23 | 1.07 | 1.08
+ filament_deretract_speed:None>None n5 def[-] 20 | 25 | nil | 30 | 15
+=filament_diameter:Floats>Floats n2 def[1.75] 1.75 | 1.68
+ filament_flush_volume:Floats>None n4 def[0] 14 | 10 | 18 | 7.5
+ filament_infill_max_crossing_speed:Floats>None n15 def[0] 0 | 200 | 140 | 120 | 110
+ filament_infill_max_speed:Floats>None n3 def[0] 0 | 200 | 250
+ filament_load_time:Floats>None n5 def[0] 10.5 | 10.9 | 0 | 15 | 9
+=filament_loading_speed:Floats>Floats n4 def[28] 10 | 28 | 14 | 0
+=filament_loading_speed_start:Floats>Floats n4 def[3] 50 | 3 | 19 | 0
+=filament_max_volumetric_speed:Floats>Floats n59 def[0] 15 | 22 | 24 | 12 | 10
+=filament_minimal_purge_on_wipe_tower:Floats>Floats n7 def[15] 35 | 15 | 10 | 25 | 17
+=filament_multitool_ramming:Bools>Bools n2 def[0] 1 | 0
+=filament_multitool_ramming_flow:Floats>Floats n18 def[10] 40 | 10 | 8 | 3.5 | 4.5
+=filament_multitool_ramming_volume:Floats>Floats n4 def[10] 10 | 5 | 40 | 18
+=filament_notes:Strings>Strings n40 def[""] "" |  | "https://www.extrudr.c | "Material Description\ | "Material Description\
+ filament_purge_multiplier:Percents>None n3 def[100%] 81.25% | 100% | 200%
+=filament_ramming_parameters:Strings>Strings n22 def["120 100 6.6 6.8 7.2] "250 100 42.4194 42.41 | "250 100 40.1613 40.35 | "250 100 42.4194 42.41 | "120 100 6.6 6.8 7.2 7 | "250 100 39.871 39.871
+ filament_retract_before_travel:None>None n9 def[-] 2 | 1 | 1.5 | 3 | nil
+ filament_retract_before_wipe:None>None n6 def[-] 20 | 50 | nil | 60% | 70%
+ filament_retract_layer_change:None>None n2 def[-] 0 | nil
+ filament_retract_length:None>None n21 def[-] 0.8 | nil | 1 | 2 | 2.5
+ filament_retract_length_toolchange:None>None n13 def[-] 20 | 2.5 | 0.8 | 3 | nil
+ filament_retract_lift:None>None n10 def[-] 0.15 | 0 | nil | 0.2 | 0.4
+ filament_retract_lift_above:None>None n1 def[-] nil
+ filament_retract_lift_below:None>None n1 def[-] nil
+ filament_retract_restart_extra:None>None n3 def[-] nil | 0 | 0.1
+ filament_retract_restart_extra_toolchange:None>None n6 def[-] nil | 0.08 | 0.1 | 0.06 | 0.14
+ filament_retract_speed:None>None n6 def[-] 60 | 40 | nil | 45 | 50
+ filament_seam_gap_distance:None>None n1 def[15%] nil
+=filament_settings_id:Strings>Strings n1 def[-] ""
+ filament_shrinkage_compensation_xy:Percents>None n6 def[0%] 0.22% | 0% | 0.18% | 0.28% | 0.4
+=filament_shrinkage_compensation_z:Percents>Percents n6 def[0%] 0.22% | 0% | 0.28% | 0.18% | 0.4
+=filament_soluble:Bools>Bools n2 def[0] 0 | 1
+ filament_spool_weight:Floats>None n24 def[0] 230 | 0 | 278 | 330 | 236
+=filament_stamping_distance:Floats>Floats n2 def[0] 45 | 0
+=filament_stamping_loading_speed:Floats>Floats n3 def[20] 26.5 | 29 | 0
+=filament_toolchange_delay:Floats>Floats n1 def[0] 0
+ filament_travel_lift_before_obstacle:None>None n1 def[-] nil
+ filament_travel_max_lift:None>None n6 def[-] 0.6 | 1.5 | nil | 1.2 | 1
+ filament_travel_ramping_lift:None>None n3 def[-] 1 | 0 | nil
+ filament_travel_slope:None>None n2 def[-] 1 | nil
+=filament_type:Strings>Strings n24 def[PLA] PLA | PETG | ABS | ASA | FLEX
+ filament_unload_time:Floats>None n5 def[0] 8.5 | 8.9 | 0 | 12 | 4
+=filament_unloading_speed:Floats>Floats n6 def[90] 60 | 40 | 90 | 20 | 0
+=filament_unloading_speed_start:Floats>Floats n5 def[100] 60 | 30 | 100 | 0 | 120
+=filament_vendor:String>Strings n50 def[-] Prusa Polymers | Fiberlogy | ColorFabb | Forward AM | Filatech
+ filament_wipe:None>None n3 def[-] 1 | 0 | nil
+ first_layer_bed_temperature:Ints>None n21 def[0] 60 | 100 | 85 | 80 | 110
+ first_layer_temperature:Ints>None n31 def[200] 230 | 240 | 260 | 255 | 250
+=full_fan_speed_layer:Ints>Ints n6 def[0] 3 | 5 | 0 | 6 | 4
+=idle_temperature:Ints>Ints n7 def[nil] 70 | 100 | 130 | 170 | 150
+ max_fan_speed:Ints>None n20 def[100] 100 | 15 | 50 | 20 | 60
+ min_fan_speed:Ints>None n23 def[35] 100 | 15 | 30 | 20 | 10
+ min_print_speed:Floats>None n6 def[10] 15 | 20 | 10 | 40 | 5
+ overhang_fan_speed_0:Ints>None n18 def[0] 100 | 60 | 40 | 50 | 25
+ overhang_fan_speed_1:Ints>None n10 def[0] 100 | 0 | 45 | 50 | 15
+ overhang_fan_speed_2:Ints>None n5 def[0] 0 | 100 | 30 | 85 | 40
+ overhang_fan_speed_3:Ints>None n1 def[0] 0
+ renamed_from:None>None n250 def[-] Fiberlogy PLA | "Generic PET" | "Prusa PET" | "Plasty Mladec PETG" | Fiberlogy PETG
+ slowdown_below_layer_time:Ints>None n19 def[5] 15 | 20 | 10 | 8 | 14
+ start_filament_gcode:Strings>None n129 def["; Filament gcode\n"] "{if printer_notes!~/. | "M572 S{if nozzle_diam | "{if printer_notes!~/. | "M572 S{if nozzle_diam | "M572 S{if nozzle_diam
+ temperature:Ints>None n32 def[200] 220 | 240 | 230 | 260 | 255
