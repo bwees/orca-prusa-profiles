@@ -88,10 +88,6 @@ overrides:
     kind: printer
     settings: {printer_notes: PRINTER_MODEL_MK4_MMU3}
     reason: OrcaSlicer starts the cold ramming of the MMU3 only when the notes contain PRINTER_MODEL_MK4 and MMU.
-  - names: '^Generic ASA @Prusa CORE One( HF)?( 0\.\d)?$'
-    kind: filament
-    settings: {chamber_minimal_temperature: "40"}
-    reason: This preset has no Prusa source. The old start G-code waited for its chamber_temperature, and the Prusa G-code waits for the minimal temperature.
   - names: '@Prusa CORE One (L )?INDX'
     kind: print
     settings: {exclude_object: "0"}
