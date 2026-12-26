@@ -1,6 +1,7 @@
 package convert
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"regexp"
@@ -25,6 +26,12 @@ func (s *Service) Convert(bundle domain.Bundle, profile domain.Profile, existing
 		existing: existing,
 		names:    names,
 		printers: map[string]*machine{},
+		unknown:  map[string]bool{},
+		bundle:   bundle,
+
+		travelSpeeds: map[string]float64{},
+		flushVolumes: flushVolumes(bundle.Filaments),
+		temperatures: temperatureRanges(bundle.Filaments),
 	}
 	if err := run.collectMachines(bundle); err != nil {
 		return domain.Library{}, err
@@ -37,11 +44,13 @@ func (s *Service) Convert(bundle domain.Bundle, profile domain.Profile, existing
 	if library.Filaments, err = run.convert(domain.KindFilament, bundle.Filaments, run.filamentContexts); err != nil {
 		return library, err
 	}
+	library.Filaments = run.removeOverlaps(library.Filaments)
 	if library.Printers, err = run.convertPrinters(library); err != nil {
 		return library, err
 	}
-	library.Models = run.models(bundle, library.Filaments)
 	run.carryOver(&library)
+	setFilamentVariants(library)
+	library.Models = run.models(bundle, library)
 	run.linkOldNames(&library)
 	return library, run.override(&library)
 }
@@ -54,6 +63,11 @@ type machine struct {
 	values   *source
 	filament *source
 	print    *source
+
+	maximumLiftWithoutRamp string
+
+	defaultPrint    string
+	defaultFilament string
 }
 
 func (m *machine) tools() int { return len(m.values.list("nozzle_diameter")) }
@@ -66,11 +80,15 @@ type conversion struct {
 	order    []string
 	prints   []domain.TargetPreset
 	problems []error
+	unknown  map[string]bool
+	bundle   domain.Bundle
+
+	travelSpeeds map[string]float64
+	flushVolumes []string
+	temperatures map[string]temperatureRange
 }
 
 func (c *conversion) collectMachines(bundle domain.Bundle) error {
-	prints := byName(bundle.Prints)
-	filaments := byName(bundle.Filaments)
 	assignments, err := c.names.machines(bundle)
 	if err != nil {
 		return err
@@ -79,30 +97,21 @@ func (c *conversion) collectMachines(bundle domain.Bundle) error {
 		entry := assignments[preset.Name]
 		entry.preset = preset
 		entry.values = newSource(preset.Values)
-		print, found := prints[entry.values.text("default_print_profile")]
+		filament, found := bundle.DefaultFilament(preset)
 		if !found {
-			index := slices.IndexFunc(bundle.Prints, func(candidate domain.Preset) bool {
-				return slices.Contains(candidate.Printers, preset.Name)
-			})
-			if index < 0 {
-				return fmt.Errorf("printer %q has no print preset", preset.Name)
-			}
-			print = bundle.Prints[index]
+			return fmt.Errorf("printer %q has no filament preset", preset.Name)
 		}
-		entry.print = newSource(print.Values)
-		entry.filament = newSource(filaments[entry.values.text("default_filament_profile")].Values)
+		print, found := bundle.DefaultPrint(preset, filament)
+		if !found {
+			return fmt.Errorf("printer %q has no print preset", preset.Name)
+		}
+		entry.defaultPrint, entry.defaultFilament = print.Name, filament.Name
+		entry.print, entry.filament = newSource(print.Values), newSource(filament.Values)
+		entry.maximumLiftWithoutRamp = cmp.Or(maximumLiftWithoutRamp(bundle.Filaments, preset.Name), entry.values.text("travel_max_lift"))
 		c.printers[preset.Name] = entry
 		c.order = append(c.order, preset.Name)
 	}
 	return nil
-}
-
-func byName(presets []domain.Preset) map[string]domain.Preset {
-	index := map[string]domain.Preset{}
-	for _, preset := range presets {
-		index[preset.Name] = preset
-	}
-	return index
 }
 
 type variant struct {
@@ -114,25 +123,36 @@ type contextTranslator func(preset domain.Preset) []variant
 
 func (c *conversion) convert(kind domain.Kind, presets []domain.Preset, translate contextTranslator) ([]domain.TargetPreset, error) {
 	var converted []domain.TargetPreset
+	taken := map[string]bool{}
+	for _, preset := range presets {
+		taken[c.names.preset(kind, preset.Name)] = true
+	}
+	claimed := map[string]bool{}
 	for _, preset := range presets {
 		variants := merge(translate(preset))
+		name := c.names.preset(kind, preset.Name)
 		slices.SortStableFunc(variants, func(a, b variant) int { return len(b.printers) - len(a.printers) })
-		for i, variant := range variants {
+		if owner := slices.IndexFunc(variants, func(v variant) bool { return c.names.belongsTo(name, c.machines(v.printers)) }); owner > 0 {
+			variants[0], variants[owner] = variants[owner], variants[0]
+		}
+		for _, variant := range variants {
 			target := domain.TargetPreset{
-				Name:     c.names.preset(kind, preset.Name),
+				Name:     name,
 				Group:    c.names.group(kind, preset.Name),
 				Sources:  []string{preset.Name},
 				Settings: variant.settings,
 				Printers: c.printerNames(variant.printers),
-				Prints:   c.targetPrints(preset.Prints),
+				Prints:   c.targetPrints(preset),
 			}
-			if i > 0 {
-				target.Name = c.names.variant(target.Name, c.printers[variant.printers[0]].model)
+			if claimed[target.Name] {
+				target.Name = c.names.variant(target.Name, c.machines(variant.printers), taken)
+				taken[target.Name] = true
 			}
+			claimed[target.Name] = true
 			converted = append(converted, target)
 		}
 	}
-	return converted, errors.Join(append(c.problems, duplicates(converted))...)
+	return converted, errors.Join(c.problems...)
 }
 
 func duplicates(presets []domain.TargetPreset) error {
@@ -178,18 +198,20 @@ func translateByContext[C comparable](printers []string, context func(string) C,
 }
 
 func (c *conversion) printContexts(preset domain.Preset) []variant {
-	sharedPurge := 0.0
+	defaultPurge := 0.0
 	for _, name := range preset.Printers {
-		if printer := c.printers[name]; printer.tools() > 1 {
-			sharedPurge = purgeVolume(printer.values, printer.filament)
-			break
-		}
+		defaultPurge = max(defaultPurge, purgeVolume(c.printers[name]))
 	}
 	return translateByContext(preset.Printers, func(name string) printContext {
 		printer := c.printers[name]
-		context := printContext{purgeVolume: sharedPurge, crossingInfillSpeed: printer.filament.number("filament_infill_max_crossing_speed")}
+		context := printContext{purgeVolume: defaultPurge}
+		if preset.Values["travel_acceleration"] == "" || preset.Values["travel_acceleration"] == disabled {
+			context.travelAcceleration = machineTravelAcceleration(printer.values)
+		}
 		if printer.tools() > 1 {
-			context.purgeVolume = purgeVolume(printer.values, printer.filament)
+			context.purgeVolume = purgeVolume(printer)
+		} else if preset.Values["ooze_prevention"] == enabled {
+			context.singleTool = true
 		}
 		return context
 	}, func(context printContext, name string) domain.Settings {
@@ -203,8 +225,9 @@ func (c *conversion) filamentContexts(preset domain.Preset) []variant {
 	return translateByContext(preset.Printers, func(name string) filamentContext {
 		printer := c.printers[name]
 		return filamentContext{
-			lift:       printerLift(printer.values),
-			retraction: printerRetraction(printer.values, printer.print.number("travel_speed")),
+			temperatures: c.temperatures[newSource(preset.Values).text("filament_type")],
+			lift:         printerLift(printer.values),
+			retraction:   printerRetraction(printer.values, c.travelSpeed(printer, preset)),
 		}
 	}, func(context filamentContext, name string) domain.Settings {
 		return c.translated(domain.KindFilament, preset, func(in *source) domain.Settings {
@@ -213,12 +236,30 @@ func (c *conversion) filamentContexts(preset domain.Preset) []variant {
 	})
 }
 
+func (c *conversion) travelSpeed(printer *machine, filament domain.Preset) float64 {
+	key := printer.preset.Name + "\n" + strings.Join(filament.Prints, "\n")
+	speed, found := c.travelSpeeds[key]
+	if !found {
+		speed = printer.print.number("travel_speed")
+		if print, exists := c.bundle.DefaultPrint(printer.preset, filament); exists {
+			speed = newSource(print.Values).number("travel_speed")
+		}
+		c.travelSpeeds[key] = speed
+	}
+	return speed
+}
+
 func (c *conversion) translated(kind domain.Kind, preset domain.Preset, translate func(*source) domain.Settings) domain.Settings {
 	in := newSource(preset.Values)
 	settings := translate(in)
-	if keys := in.unhandled(kind); len(keys) > 0 {
-		slices.Sort(keys)
-		c.problems = append(c.problems, fmt.Errorf("%s %q: no rule for %s", kind, preset.Name, strings.Join(keys, ", ")))
+	for _, err := range in.invalid {
+		c.problems = append(c.problems, fmt.Errorf("%s %q: %w", kind, preset.Name, err))
+	}
+	for _, key := range in.unhandled(kind) {
+		if _, ignored := c.profile.Ignored[key]; !ignored && !c.unknown[key] {
+			c.unknown[key] = true
+			c.problems = append(c.problems, fmt.Errorf("%s %q: no rule for %s = %s", kind, preset.Name, key, preset.Values[key]))
+		}
 	}
 	return settings
 }
@@ -227,7 +268,12 @@ func (c *conversion) translator(printerName string) gcodeTranslator {
 	printer := c.printers[printerName]
 	return gcodeTranslator{
 		printerModel: printer.values.text("printer_model"),
+		singleTool:   printer.tools() == 1,
 		highFlow:     printer.values.list("nozzle_high_flow"),
+		maximumLift:  printer.values.text("travel_max_lift"),
+		flushVolumes: c.flushVolumes,
+
+		maximumLiftWithoutRamp: printer.maximumLiftWithoutRamp,
 		matchingPrints: func(pattern string) []string {
 			var names []string
 			for _, print := range c.prints {
@@ -244,6 +290,14 @@ func (c *conversion) translator(printerName string) gcodeTranslator {
 	}
 }
 
+func (c *conversion) machines(sources []string) []*machine {
+	machines := make([]*machine, len(sources))
+	for i, name := range sources {
+		machines[i] = c.printers[name]
+	}
+	return machines
+}
+
 func (c *conversion) printerNames(sources []string) []string {
 	names := make([]string, len(sources))
 	for i, name := range sources {
@@ -252,7 +306,11 @@ func (c *conversion) printerNames(sources []string) []string {
 	return names
 }
 
-func (c *conversion) targetPrints(sources []string) []string {
+func (c *conversion) targetPrints(preset domain.Preset) []string {
+	if preset.Values.Text(printsConditionOption) != "" {
+		return nil
+	}
+	sources := preset.Prints
 	var names []string
 	for _, print := range c.prints {
 		if slices.Contains(sources, print.Sources[0]) {
@@ -272,8 +330,8 @@ func (c *conversion) convertPrinters(library domain.Library) ([]domain.TargetPre
 		})
 		settings.Set("printer_model", printer.model)
 		settings.Set("printer_variant", printer.nozzle)
-		settings.Set("default_print_profile", defaultFor(library.Prints, printer.values.text("default_print_profile"), printer.name))
-		settings.Set("default_filament_profile", defaultFor(library.Filaments, printer.values.text("default_filament_profile"), printer.name))
+		settings.Set("default_print_profile", defaultFor(library.Prints, printer.defaultPrint, printer.name))
+		settings.Set("default_filament_profile", defaultFor(library.Filaments, printer.defaultFilament, printer.name))
 		if err := c.patch(printer, settings); err != nil {
 			return nil, err
 		}
@@ -285,19 +343,13 @@ func (c *conversion) convertPrinters(library domain.Library) ([]domain.TargetPre
 }
 
 func defaultFor(presets []domain.TargetPreset, sourceName, printer string) string {
-	fallback := ""
-	for _, preset := range presets {
-		if !slices.Contains(preset.Printers, printer) {
-			continue
-		}
-		if slices.Contains(preset.Sources, sourceName) {
-			return preset.Name
-		}
-		if fallback == "" {
-			fallback = preset.Name
-		}
+	index := slices.IndexFunc(presets, func(preset domain.TargetPreset) bool {
+		return slices.Contains(preset.Printers, printer) && slices.Contains(preset.Sources, sourceName)
+	})
+	if index < 0 {
+		return ""
 	}
-	return fallback
+	return presets[index].Name
 }
 
 func (c *conversion) patch(printer *machine, settings domain.Settings) error {
@@ -324,7 +376,7 @@ func (c *conversion) override(library *domain.Library) error {
 			return err
 		}
 		for _, preset := range library.Presets(override.Kind) {
-			if preset.CarriedOver || !pattern.MatchString(preset.Name) {
+			if !pattern.MatchString(preset.Name) {
 				continue
 			}
 			for key, value := range override.Settings {

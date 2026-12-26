@@ -21,6 +21,7 @@ type ruleSet struct {
 	Printer     kindRules                    `yaml:"printer"`
 	Print       kindRules                    `yaml:"print"`
 	Filament    kindRules                    `yaml:"filament"`
+	Types       map[string]map[string]string `yaml:"filament_types"`
 	Values      map[string]map[string]string `yaml:"values"`
 }
 
@@ -49,8 +50,9 @@ func (r ruleSet) kind(kind domain.Kind) kindRules {
 }
 
 type source struct {
-	values domain.Values
-	used   map[string]bool
+	values  domain.Values
+	used    map[string]bool
+	invalid []error
 }
 
 func newSource(values domain.Values) *source {
@@ -97,22 +99,24 @@ func (s *source) flag(key string) bool { return s.text(key) == enabled }
 func (s *source) isNil(key string) bool { return s.text(key) == domain.Nil || s.text(key) == "" }
 
 func (s *source) number(key string) float64 {
-	value, _, err := domain.ParseNumber(s.text(key))
-	if err != nil {
-		panic(fmt.Errorf("option %s: %w", key, err))
-	}
+	value, _ := s.quantity(key)
 	return value
 }
 
 func (s *source) relative(key string, base float64) float64 {
-	value, percent, err := domain.ParseNumber(s.text(key))
-	if err != nil {
-		panic(fmt.Errorf("option %s: %w", key, err))
-	}
+	value, percent := s.quantity(key)
 	if percent {
 		return base * value / fullPercent
 	}
 	return value
+}
+
+func (s *source) quantity(key string) (float64, bool) {
+	value, percent, err := domain.ParseNumber(s.text(key))
+	if err != nil {
+		s.invalid = append(s.invalid, fmt.Errorf("%s: %w", key, err))
+	}
+	return value, percent
 }
 
 func (s *source) unhandled(kind domain.Kind) []string {
@@ -134,7 +138,10 @@ func (s *source) apply(kind domain.Kind, gcode gcodeTranslator) domain.Settings 
 			if replacement, found := rules.Values[to][value]; found {
 				values[i] = replacement
 			}
-			if isGCode(from) {
+			switch {
+			case from == printsConditionOption:
+				values[i] = gcode.translateExpression(values[i])
+			case isGCode(from):
 				values[i] = gcode.translate(values[i])
 			}
 		}
@@ -158,6 +165,8 @@ const (
 	disabled       = "0"
 	fullPercent    = 100
 	filenameOption = "output_filename_format"
+
+	printsConditionOption = "compatible_prints_condition"
 )
 
 func toggle(value bool) string {

@@ -1,0 +1,108 @@
+vendor: Prusa
+model_family: Prusa
+scope:
+  exclude_printer_models: [MK2.5S, MK2.5, MK2.5SMMU2S, MK2.5MMU2, MK2S, MK2SMM]
+  filament_vendors: [Prusa Polymers, Generic, Made for Prusa]
+preset_groups: [Single]
+models:
+  COREONE: Prusa CORE One
+  COREONEMMU3: Prusa CORE One MMU3
+  COREONEL: Prusa CORE One L
+  COREONELMMU3: Prusa CORE One L MMU3
+  COREONE_INDX4T: Prusa CORE One INDX 4T
+  COREONE_INDX8T: Prusa CORE One INDX 8T
+  COREONEL_INDX4T: Prusa CORE One L INDX 4T
+  COREONEL_INDX8T: Prusa CORE One L INDX 8T
+  COREONEOAK: Prusa Signature Oak
+  MINI: Prusa MINI IS
+  MK3: Prusa MK3
+  MK3MMU2: Prusa MK3 MMU2
+  MK3S: Prusa MK3S
+  MK3SMMU2S: Prusa MK3S MMU2S
+  MK3SMMU3: Prusa MK3S MMU3
+  MK3.5: Prusa MK3.5
+  MK3.5MMU3: Prusa MK3.5 MMU3
+  MK3.9: Prusa MK3.9
+  MK3.9MMU3: Prusa MK3.9 MMU3
+  MK3.9S: Prusa MK3.9S
+  MK3.9SMMU3: Prusa MK3.9S MMU3
+  MK4: Prusa MK4
+  MK4ISMMU3: Prusa MK4 MMU3
+  MK4S: Prusa MK4S
+  MK4SMMU3: Prusa MK4S MMU3
+  XLIS: Prusa XL
+  XL2IS: Prusa XL 2T
+  XL5IS: Prusa XL 5T
+  XLP1T: Prusa XL+
+  XLP2T: Prusa XL+ 2T
+  XLP5T: Prusa XL+ 5T
+print_names:
+  - {pattern: '(0\.\d+)HF\b', replace: 'HF $1'}
+  - {pattern: '\bHF(0\.\d)', replace: 'HF $1'}
+  - {pattern: '^([^@]*[^@ ])@', replace: '$1 @'}
+  - {pattern: '(@[^@]+)@.*$', replace: '$1'}
+  - {pattern: '@COREONEINDX', replace: '@Prusa CORE One INDX'}
+  - {pattern: '@COREONEL', replace: '@CORE One L'}
+  - {pattern: '@COREONE', replace: '@CORE One'}
+  - {pattern: '@XL', replace: '@Prusa XL'}
+  - {pattern: '@MK3 ', replace: '@MK3S '}
+  - {pattern: '@MINI ', replace: '@MINIIS '}
+filament_names:
+  - {pattern: '(0\.\d+)HF\b', replace: 'HF $1'}
+  - {pattern: '\bHF(0\.\d)', replace: 'HF $1'}
+  - {pattern: '^([^@]*[^@ ])@', replace: '$1 @'}
+  - {pattern: '(@[^@]+)@.*$', replace: '$1'}
+  - {pattern: '^Generic FLEX', replace: 'Generic TPU'}
+  - {pattern: '@COREONEINDX', replace: '@CORE One INDX'}
+  - {pattern: '@COREONE', replace: '@CORE One'}
+  - {pattern: '@MK2\.5_MK3', replace: '@MK3S'}
+  - {pattern: '@MINI ', replace: '@MINIIS '}
+  - {pattern: '^(Generic|Prusa) ([^@]*)@(MK|MINI|XL|CORE)', replace: '$1 $2@Prusa $3'}
+  - {pattern: '^([^@]*)$', replace: '$1 @Prusa'}
+overrides:
+  - names: '^Prusa (CORE One|Signature Oak)'
+    kind: printer
+    settings: {printer_structure: corexy, extruder_clearance_height_to_lid: "50"}
+    reason: PrusaSlicer has no such settings. OrcaSlicer had these values before.
+  - names: '^Prusa CORE One (L )?INDX'
+    kind: printer
+    settings: {extruder_clearance_height_to_lid: "33"}
+    reason: PrusaSlicer has no such setting. OrcaSlicer had this value before.
+  - names: '^Prusa XL'
+    kind: printer
+    settings: {printer_structure: corexy, extruder_clearance_height_to_lid: "21"}
+    reason: PrusaSlicer has no such settings. OrcaSlicer had this height before.
+  - names: '^Prusa (PLA|PETG) @'
+    kind: filament
+    settings: {filament_vendor: Made for Prusa}
+    reason: The source has two vendors for one product, and OrcaSlicer calculates the filament identity from the vendor.
+  - names: '^Prusament PC Blend Carbon Fiber @'
+    kind: filament
+    settings: {filament_type: PC}
+    reason: The source has two types for one product, and OrcaSlicer calculates the filament identity from the type.
+  - names: '^Prusament PA11 Carbon Fiber @'
+    kind: filament
+    settings: {filament_type: PA}
+    reason: The source has two types for one product, and OrcaSlicer calculates the filament identity from the type.
+  - names: '^Prusa (MK3\.9S?|MK4S?|CORE One( L)?) MMU3 .*nozzle$'
+    kind: printer
+    settings: {printer_notes: PRINTER_MODEL_MK4_MMU3}
+    reason: OrcaSlicer starts the cold ramming of the MMU3 only when the notes contain PRINTER_MODEL_MK4 and MMU.
+  - names: '^Generic ASA @Prusa CORE One( HF)?( 0\.\d)?$'
+    kind: filament
+    settings: {chamber_minimal_temperature: "40"}
+    reason: This preset has no Prusa source. The old start G-code waited for its chamber_temperature, and the Prusa G-code waits for the minimal temperature.
+  - names: '@Prusa CORE One (L )?INDX'
+    kind: print
+    settings: {exclude_object: "0"}
+    reason: OrcaSlicer ends the object after the tool change, so the firmware can skip the purge of a cancelled object. Remove this after https://github.com/OrcaSlicer/OrcaSlicer/pull/18477.
+  - names: '@Prusa XL'
+    kind: print
+    settings: {preheat_time: "120", preheat_steps: "10"}
+    reason: PrusaSlicer has these fixed values for the XL in GCodeProcessor.cpp.
+patches:
+  - printers: '^Prusa CORE One (L )?INDX .*nozzle$'
+    setting: change_filament_gcode
+    find: "{if retract_length_toolchange[current_extruder] == 0}\n    G1 E-{retraction_length[current_extruder]} F{retraction_speed[current_extruder] * 60}"
+    replace: "{if e_retracted[current_extruder] < retraction_length[current_extruder]}\n    G1 E-{retraction_length[current_extruder] - e_retracted[current_extruder]} F{retraction_speed[current_extruder] * 60}\n    {e_retracted[current_extruder] = retraction_length[current_extruder]}"
+    reason: OrcaSlicer retracts the filament before the tool change G-code. PrusaSlicer does not when the tool change length is 0.

@@ -30,4 +30,5 @@ type Profile struct {
 	FilamentNames []Rewrite         `yaml:"filament_names"`
 	Overrides     []Override        `yaml:"overrides"`
 	Patches       []Patch           `yaml:"patches"`
+	Ignored       map[string]string `yaml:"ignored_settings"`
 }

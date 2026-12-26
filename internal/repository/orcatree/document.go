@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 
 	"github.com/bwees/orca-prusa-profiles/internal/domain"
 	"github.com/bwees/orca-prusa-profiles/internal/schema"
@@ -18,6 +17,7 @@ const (
 	fieldPrinters    = "compatible_printers"
 	fieldPrints      = "compatible_prints"
 	fieldInherits    = "inherits"
+	fieldInclude     = "include"
 	fieldName        = "name"
 	fieldRenamed     = "renamed_from"
 	fieldInstance    = "instantiation"
@@ -131,9 +131,9 @@ func settingFields(settings domain.Settings) document {
 	slices.Sort(keys)
 	fields := make(document, len(keys))
 	for i, key := range keys {
-		var value any = settings[key]
-		if !schema.OrcaSlicer[key].IsList() {
-			value = strings.Join(settings[key], listSeparator)
+		var value any = append([]string{}, settings[key]...)
+		if !schema.OrcaSlicer[key].IsList() && len(settings[key]) == 1 {
+			value = settings[key][0]
 		}
 		fields[i] = field{key: key, value: value}
 	}

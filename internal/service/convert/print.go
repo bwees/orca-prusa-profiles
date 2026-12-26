@@ -1,6 +1,7 @@
 package convert
 
 import (
+	"cmp"
 	"math"
 	"slices"
 
@@ -11,26 +12,33 @@ const (
 	curlLinearShare        = 0.4
 	inheritedDistance      = "0"
 	organicStyle           = "organic"
+	snugStyle              = "snug"
 	noIroning              = "no ironing"
 	labelObjectsByFirmware = "firmware"
 	labelObjectsOff        = "disabled"
 	minimumPurgeSpeed      = 90
+	minimumPrimeVolume     = 1
 )
 
 var (
-	monotonicPatterns = []string{"monotonic", "monotoniclines"}
-	crossingPatterns  = []string{"grid", "triangles", "stars", "cubic", "adaptivecubic", "supportcubic"}
+	straightInterfaces = []string{"auto", "rectilinear"}
+	monotonicPatterns  = []string{"monotonic", "monotoniclines"}
 )
 
 type printContext struct {
-	purgeVolume         float64
-	crossingInfillSpeed float64
+	purgeVolume        float64
+	travelAcceleration float64
+	singleTool         bool
 }
 
 func translatePrint(in *source, context printContext, gcode gcodeTranslator) domain.Settings {
 	out := in.apply(domain.KindPrint, gcode)
+	if context.singleTool {
+		out.Set("ooze_prevention", disabled)
+	}
 	setLineWidths(in, out)
-	setSpeeds(in, context, out)
+	setSpeeds(in, out)
+	setAccelerations(in, context, out)
 	setOverhangSpeeds(in, out)
 	setSupports(in, out)
 	setShells(in, out)
@@ -47,7 +55,12 @@ func translatePrint(in *source, context printContext, gcode gcodeTranslator) dom
 	labels := in.text("gcode_label_objects")
 	out.Set("gcode_label_objects", toggle(labels != labelObjectsOff && labels != disabled))
 	out.Set("exclude_object", toggle(labels == labelObjectsByFirmware))
-	out.Set("prime_volume", number(context.purgeVolume))
+	out.Set("prime_volume", number(max(context.purgeVolume, minimumPrimeVolume)))
+	if in.number("skirt_height") > 1 {
+		out.Set("skirt_speed", disabled)
+	}
+	in.raw("max_print_speed")
+	in.raw("ironing_type")
 	return out
 }
 
@@ -82,14 +95,14 @@ func automatic(in *source, speed float64) float64 {
 	return in.number("max_print_speed")
 }
 
-func setSpeeds(in *source, context printContext, out domain.Settings) {
+func setSpeeds(in *source, out domain.Settings) {
 	perimeter := automatic(in, in.number("perimeter_speed"))
 	infill := automatic(in, in.number("infill_speed"))
 	solid := automatic(in, in.relative("solid_infill_speed", infill))
 	support := automatic(in, in.number("support_material_speed"))
-	sparse := infill
-	if context.crossingInfillSpeed > 0 && slices.Contains(crossingPatterns, in.text("fill_pattern")) {
-		sparse = math.Min(infill, context.crossingInfillSpeed)
+	gapFill := 0.0
+	if in.flag("gap_fill_enabled") && in.number("gap_fill_speed") > 0 {
+		gapFill = in.number("gap_fill_speed")
 	}
 	firstLayer := in.relative("first_layer_speed", perimeter)
 	firstLayerInfill := in.relative("first_layer_infill_speed", solid)
@@ -100,10 +113,10 @@ func setSpeeds(in *source, context printContext, out domain.Settings) {
 		"inner_wall_speed":            perimeter,
 		"outer_wall_speed":            automatic(in, in.relative("external_perimeter_speed", perimeter)),
 		"small_perimeter_speed":       in.relative("small_perimeter_speed", perimeter),
-		"sparse_infill_speed":         sparse,
+		"sparse_infill_speed":         infill,
 		"internal_solid_infill_speed": solid,
 		"top_surface_speed":           automatic(in, in.relative("top_solid_infill_speed", solid)),
-		"gap_infill_speed":            automatic(in, in.number("gap_fill_speed")),
+		"gap_infill_speed":            gapFill,
 		"support_interface_speed":     in.relative("support_material_interface_speed", support),
 		"initial_layer_speed":         firstLayer,
 		"initial_layer_infill_speed":  firstLayerInfill,
@@ -111,6 +124,20 @@ func setSpeeds(in *source, context printContext, out domain.Settings) {
 		"wipe_tower_max_purge_speed":  max(infill, perimeter, minimumPurgeSpeed),
 	} {
 		out.Set(key, number(speed))
+	}
+}
+
+func setAccelerations(in *source, context printContext, out domain.Settings) {
+	perimeter, infill := in.number("perimeter_acceleration"), in.number("infill_acceleration")
+	solid := cmp.Or(in.number("solid_infill_acceleration"), infill)
+	for key, acceleration := range map[string]float64{
+		"outer_wall_acceleration":            cmp.Or(in.number("external_perimeter_acceleration"), perimeter),
+		"internal_solid_infill_acceleration": solid,
+		"top_surface_acceleration":           cmp.Or(in.number("top_solid_infill_acceleration"), solid),
+		"bridge_acceleration":                cmp.Or(in.number("bridge_acceleration"), solid),
+		"travel_acceleration":                cmp.Or(in.number("travel_acceleration"), context.travelAcceleration, in.number("default_acceleration")),
+	} {
+		out.Set(key, number(acceleration))
 	}
 }
 
@@ -127,19 +154,10 @@ func setOverhangSpeeds(in *source, out domain.Settings) {
 		"overhang_1_4_speed": "overhang_speed_3",
 	}
 	for to, from := range speeds {
-		if _, percent, _ := domain.ParseNumber(in.text(from)); percent && external == perimeter {
-			out.Set(to, in.text(from))
-			continue
-		}
-		out.Set(to, number(in.relative(from, external)))
+		out.Set(to, in.text(from))
 	}
 	quarter := in.relative("overhang_speed_3", external)
-	start := external - curlLinearShare*(external-quarter)
-	if external == perimeter {
-		out.Set("overhang_0_4_speed", number(start/external*fullPercent)+"%")
-		return
-	}
-	out.Set("overhang_0_4_speed", number(start))
+	out.Set("overhang_0_4_speed", number(external-curlLinearShare*(external-quarter)))
 }
 
 func setSupports(in *source, out domain.Settings) {
@@ -169,11 +187,16 @@ func setSupports(in *source, out domain.Settings) {
 	spacing := in.text("support_material_interface_spacing")
 	out.Set("support_interface_spacing", spacing)
 	out.Set("support_bottom_interface_spacing", spacing)
+	pattern := in.text("support_material_interface_pattern")
+	concentric := pattern == "auto" && in.number("support_material_contact_distance") == 0
+	if style == snugStyle && !concentric && slices.Contains(straightInterfaces, pattern) {
+		pattern = "rectilinear_interlaced"
+	}
+	out.Set("support_interface_pattern", pattern)
 }
 
 func setShells(in *source, out domain.Settings) {
 	out.Set("solid_infill_direction", in.text("fill_angle"))
-	out.Set("internal_bridge_flow", in.text("bridge_flow_ratio"))
 	out.Set("initial_layer_min_bead_width", in.text("min_bead_width"))
 	pattern := "rectilinear"
 	if slices.Contains(monotonicPatterns, in.text("top_fill_pattern")) {

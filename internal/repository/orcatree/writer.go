@@ -15,7 +15,7 @@ import (
 const (
 	coverSuffix     = "_cover.png"
 	carriedSuffix   = "_carried"
-	groupPrefix     = "fdm_%s_%s"
+	partialSuffix   = ".partial"
 	versionTemplate = "%s.%02d"
 )
 
@@ -29,7 +29,11 @@ type node struct {
 }
 
 func (r *Repository) Write(directory string, library domain.Library) error {
-	target := filepath.Join(directory, library.Vendor)
+	final := filepath.Join(directory, library.Vendor)
+	target := final + partialSuffix
+	if err := os.RemoveAll(target); err != nil {
+		return err
+	}
 	index := document{
 		{"name", library.Vendor},
 		{"version", library.Version},
@@ -47,6 +51,12 @@ func (r *Repository) Write(directory string, library domain.Library) error {
 			return err
 		}
 		index = append(index, field{layout.list, entries})
+	}
+	if err := os.RemoveAll(final); err != nil {
+		return err
+	}
+	if err := os.Rename(target, final); err != nil {
+		return err
 	}
 	return writeJSON(filepath.Join(directory, library.Vendor+fileExtension), index)
 }
@@ -97,6 +107,9 @@ func writeModels(directory string, models []domain.TargetModel) ([]indexEntry, e
 }
 
 func copyAsset(directory, asset string) (string, error) {
+	if asset == "" {
+		return "", nil
+	}
 	name := filepath.Base(asset)
 	return name, copyFile(asset, filepath.Join(directory, name))
 }
@@ -121,15 +134,20 @@ func (n node) document(layout layout) document {
 	if n.preset != nil {
 		instance = instantiated
 	}
-	content := document{{fieldType, layout.folder}, {fieldName, n.name}, {fieldInherits, n.parent}, {fieldFrom, systemOrigin}, {fieldInstance, instance}}
+	content := document{{fieldType, layout.folder}, {fieldName, n.name}}
+	if n.preset != nil && len(n.preset.RenamedFrom) > 0 {
+		content = append(content, field{fieldRenamed, strings.Join(n.preset.RenamedFrom, listSeparator)})
+	}
+	if n.parent != "" {
+		content = append(content, field{fieldInherits, n.parent})
+	}
+	content = append(content, field{fieldFrom, systemOrigin}, field{fieldInstance, instance})
 	if n.preset != nil {
-		for _, list := range []struct {
-			key    string
-			values []string
-		}{{fieldRenamed, n.preset.RenamedFrom}, {fieldPrinters, n.preset.Printers}, {fieldPrints, n.preset.Prints}} {
-			if len(list.values) > 0 {
-				content = append(content, field{list.key, list.values})
-			}
+		if len(n.preset.Printers) > 0 {
+			content = append(content, field{fieldPrinters, n.preset.Printers})
+		}
+		if len(n.preset.Prints) > 0 {
+			content = append(content, field{fieldPrints, n.preset.Prints})
 		}
 	}
 	return append(content, settingFields(n.settings)...)
@@ -215,4 +233,13 @@ func difference(settings, base domain.Settings) domain.Settings {
 		}
 	}
 	return changed
+}
+
+func (r *Repository) WriteFlat(path string, kind domain.Kind, preset domain.TargetPreset) error {
+	index := slices.IndexFunc(layouts, func(layout layout) bool { return layout.kind == kind })
+	content := document{{fieldType, layouts[index].folder}, {fieldName, preset.Name}, {fieldFrom, systemOrigin}, {fieldInstance, instantiated}}
+	if len(preset.Printers) > 0 {
+		content = append(content, field{fieldPrinters, preset.Printers})
+	}
+	return writeJSON(path, append(content, settingFields(preset.Settings)...))
 }

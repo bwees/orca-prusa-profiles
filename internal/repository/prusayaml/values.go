@@ -27,6 +27,9 @@ var renamedOptions = map[string]string{
 	"default_print":                  "default_print_profile",
 	"default_material":               "default_filament_profile",
 	"first_layer_solid_infill_speed": "first_layer_infill_speed",
+
+	"support_material_first_layer_density":   "raft_first_layer_density",
+	"support_material_first_layer_expansion": "raft_first_layer_expansion",
 }
 
 var replacedChoices = map[string]map[string]domain.Values{
@@ -49,7 +52,8 @@ var filamentOverrides = []string{
 
 func toLegacy(kind string, values map[string]any) domain.Values {
 	legacy := domain.Values{}
-	for key, value := range values {
+	for _, key := range slices.Sorted(maps.Keys(values)) {
+		value := values[key]
 		choice, _ := value.(string)
 		if replacement, found := replacedChoices[key][choice]; found {
 			maps.Copy(legacy, replacement)

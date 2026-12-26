@@ -1,11 +1,23 @@
 package convert
 
 import (
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/bwees/orca-prusa-profiles/internal/domain"
+	"github.com/bwees/orca-prusa-profiles/internal/schema"
 )
+
+const (
+	limitsInGCode  = "emit_to_gcode"
+	standardFlow   = "Standard"
+	highFlowNozzle = "High Flow"
+	directDrive    = "Direct Drive "
+)
+
+var indentedToolCommand = regexp.MustCompile(`(?m)^[ \t]+T`)
 
 type printerContext struct {
 	travelSpeed float64
@@ -19,8 +31,9 @@ func translatePrinter(in *source, context printerContext, gcode gcodeTranslator)
 	out.Set("printable_area", in.list("bed_shape")...)
 	out.Set("thumbnails", strings.ReplaceAll(in.text("thumbnails"), " ", ""))
 	out.Set("disable_m73", toggle(!in.flag("remaining_times")))
-	out.Set("emit_machine_limits_to_gcode", toggle(in.text("machine_limits_usage") == "emit_to_gcode"))
+	out.Set("emit_machine_limits_to_gcode", toggle(in.text("machine_limits_usage") == limitsInGCode))
 	out.Set("extruder_clearance_height_to_rod", in.text("extruder_clearance_height"))
+	out.Set("extruder_clearance_height_to_lid", in.text("extruder_clearance_height"))
 	lift := printerLift(in)
 	hop, hopType := lift.straight, straightLift
 	if lift.ramping {
@@ -30,7 +43,7 @@ func translatePrinter(in *source, context printerContext, gcode gcodeTranslator)
 	out.Set("z_hop_types", hopType)
 	out.Set("wipe_distance", printerRetraction(in, context.travelSpeed).wipeDistance())
 	setToolChange(in, context, extruders, gcode, out)
-	for _, key := range []string{"nozzle_high_flow", "multimaterial_purging", "printer_model", "default_print_profile", "default_filament_profile"} {
+	for _, key := range []string{"multimaterial_purging", "printer_model", "default_print_profile", "default_filament_profile"} {
 		in.raw(key)
 	}
 	return out
@@ -38,36 +51,73 @@ func translatePrinter(in *source, context printerContext, gcode gcodeTranslator)
 
 func setToolChange(in *source, context printerContext, extruders int, gcode gcodeTranslator, out domain.Settings) {
 	shared := in.flag("single_extruder_multi_material")
-	colorChange := in.text("color_change_gcode")
-	if extruders == 1 {
-		out.Set("change_filament_gcode", gcode.translate(colorChange))
-	} else {
-		out.Set("change_filament_gcode", gcode.translate(in.text("toolchange_gcode")))
+	toolChange, colorChange := gcode.translate(in.text("toolchange_gcode")), gcode.translate(in.text("color_change_gcode"))
+	single := extruders == 1
+	if single {
+		toolChange = colorChange
+		if colorChange != "" {
+			toolChange += balanceToolChangeRetraction
+		}
+		out.Set("enable_filament_ramming", disabled)
 	}
-	out.Set("single_extruder_multi_material", toggle(shared || extruders == 1))
-	load, unload := disabled, disabled
-	if extruders > 1 {
-		filament := newSource(context.filament)
-		load, unload = filament.text("filament_load_time"), filament.text("filament_unload_time")
+	out.Set("change_filament_gcode", indentedToolCommand.ReplaceAllString(toolChange, "T"))
+	out.Set("manual_filament_change", toggle(single))
+	out.Set("single_extruder_multi_material", toggle(shared || single))
+	filament := newSource(context.filament)
+	load, unload := filament.number("filament_load_time"), filament.number("filament_unload_time")
+	if in.text("filament_change_time") != "" {
+		load, unload = in.number("filament_change_time"), 0
 	}
-	out.Set("machine_load_filament_time", load)
-	out.Set("machine_unload_filament_time", unload)
+	change := 0.0
+	if !shared {
+		load, unload, change = 0, 0, load+unload
+	}
+	if single {
+		change = 0
+	}
+	out.Set("machine_load_filament_time", number(load))
+	out.Set("machine_unload_filament_time", number(unload))
+	out.Set("machine_tool_change_time", number(change))
 	tools := extruders
 	if shared {
 		tools = 1
 	}
-	for _, key := range perExtruderOptions {
-		if values := out[key]; len(values) > 0 && len(values) != tools {
-			out[key] = slices.Repeat(values[:1], tools)
+	setNozzleFlow(in.list("nozzle_high_flow"), tools, out)
+	for key, values := range out {
+		if width := schema.OrcaSlicer[key].ValuesPerExtruder; width > 0 {
+			out[key] = perExtruder(values, width, tools)
 		}
 	}
 }
 
-var perExtruderOptions = []string{
-	"deretraction_speed", "extruder_colour", "extruder_offset", "max_layer_height", "min_layer_height", "nozzle_diameter",
-	"nozzle_type", "retract_before_wipe", "retract_length_toolchange", "retract_lift_above", "retract_lift_below",
-	"retract_restart_extra", "retract_restart_extra_toolchange", "retract_when_changing_layer", "retraction_length",
-	"retraction_minimum_travel", "retraction_speed", "travel_slope", "wipe", "wipe_distance", "z_hop", "z_hop_types",
+func setNozzleFlow(highFlow []string, tools int, out domain.Settings) {
+	if !slices.Contains(highFlow, enabled) {
+		return
+	}
+	for tool := range tools {
+		flow := standardFlow
+		if highFlow[min(tool, len(highFlow)-1)] == enabled {
+			flow = highFlowNozzle
+		}
+		variant := directDrive + flow
+		out["default_nozzle_volume_type"] = append(out["default_nozzle_volume_type"], flow)
+		out["extruder_variant_list"] = append(out["extruder_variant_list"], variant)
+		out["printer_extruder_variant"] = append(out["printer_extruder_variant"], variant)
+		out["printer_extruder_id"] = append(out["printer_extruder_id"], strconv.Itoa(tool+1))
+	}
+}
+
+func perExtruder(values []string, width, extruders int) []string {
+	if len(values) == 0 {
+		values = []string{""}
+	}
+	if len(values) == width*extruders {
+		return values
+	}
+	for len(values) < width {
+		values = append(values, values[0])
+	}
+	return slices.Repeat(values[:width], extruders)
 }
 
 func printerLift(in *source) liftSettings {
@@ -87,9 +137,16 @@ func printerRetraction(in *source, travelSpeed float64) retraction {
 	}
 }
 
-func purgeVolume(printer, filament *source) float64 {
-	if !printer.flag("single_extruder_multi_material") {
-		return filament.number("filament_minimal_purge_on_wipe_tower")
+func purgeVolume(printer *machine) float64 {
+	if printer.tools() == 1 || !printer.values.flag("single_extruder_multi_material") {
+		return 0
 	}
-	return printer.number("multimaterial_purging") * filament.number("filament_purge_multiplier") / fullPercent
+	return printer.values.number("multimaterial_purging")
+}
+
+func machineTravelAcceleration(printer *source) float64 {
+	if printer.text("gcode_flavor") != "marlin2" || printer.text("machine_limits_usage") != limitsInGCode {
+		return 0
+	}
+	return printer.number("machine_max_acceleration_travel")
 }

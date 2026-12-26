@@ -474,6 +474,10 @@
   "default": "0",
   "type": "Floats"
  },
+ "filament_deretract_speed": {
+  "default": "nil",
+  "type": "Floats"
+ },
  "filament_diameter": {
   "default": "1.75",
   "type": "Floats"
@@ -544,6 +548,50 @@
   "default": "\"120 100 6.6 6.8 7.2 7.6 7.9 8.2 8.7 9.4 9.9 10.0| 0.05 6.6 0.45 6.8 0.95 7.8 1.45 8.3 1.95 9.7 2.45 10 2.95 7.6 3.45 7.6 3.95 7.6 4.45 7.6 4.95 7.6\"",
   "type": "Strings"
  },
+ "filament_retract_before_travel": {
+  "default": "nil",
+  "type": "Floats"
+ },
+ "filament_retract_before_wipe": {
+  "default": "nil",
+  "type": "Percents"
+ },
+ "filament_retract_layer_change": {
+  "default": "nil",
+  "type": "Bools"
+ },
+ "filament_retract_length": {
+  "default": "nil",
+  "type": "Floats"
+ },
+ "filament_retract_length_toolchange": {
+  "default": "nil",
+  "type": "Floats"
+ },
+ "filament_retract_lift": {
+  "default": "nil",
+  "type": "Floats"
+ },
+ "filament_retract_lift_above": {
+  "default": "nil",
+  "type": "Floats"
+ },
+ "filament_retract_lift_below": {
+  "default": "nil",
+  "type": "Floats"
+ },
+ "filament_retract_restart_extra": {
+  "default": "nil",
+  "type": "Floats"
+ },
+ "filament_retract_restart_extra_toolchange": {
+  "default": "nil",
+  "type": "Floats"
+ },
+ "filament_retract_speed": {
+  "default": "nil",
+  "type": "Floats"
+ },
  "filament_seam_gap_distance": {
   "default": "15%",
   "type": "FloatOrPercent"
@@ -579,6 +627,22 @@
   "default": "0",
   "type": "Floats"
  },
+ "filament_travel_lift_before_obstacle": {
+  "default": "nil",
+  "type": "Bools"
+ },
+ "filament_travel_max_lift": {
+  "default": "nil",
+  "type": "Floats"
+ },
+ "filament_travel_ramping_lift": {
+  "default": "nil",
+  "type": "Bools"
+ },
+ "filament_travel_slope": {
+  "default": "nil",
+  "type": "Floats"
+ },
  "filament_type": {
   "default": "PLA",
   "type": "Strings"
@@ -597,6 +661,10 @@
  },
  "filament_vendor": {
   "type": "String"
+ },
+ "filament_wipe": {
+  "default": "nil",
+  "type": "Bools"
  },
  "fill_angle": {
   "default": "45",

@@ -14,10 +14,12 @@ import (
 )
 
 const (
-	abstractPrefix    = "*"
-	fffTechnology     = "FFF"
-	printersCondition = "compatible_printers_condition"
-	printsCondition   = "compatible_prints_condition"
+	abstractPrefix     = "*"
+	fffTechnology      = "FFF"
+	thumbnailSuffix    = "_thumbnail.png"
+	conditionSuffix    = "_condition"
+	compatiblePrinters = "compatible_printers"
+	compatiblePrints   = "compatible_prints"
 )
 
 type Reader struct{}
@@ -95,6 +97,10 @@ func readModel(id string, values domain.Values, directory string) domain.Model {
 		}
 		return filepath.Join(directory, values[key])
 	}
+	thumbnail := asset("thumbnail")
+	if thumbnail == "" {
+		thumbnail = filepath.Join(directory, id+thumbnailSuffix)
+	}
 	return domain.Model{
 		ID:               id,
 		Name:             strings.ReplaceAll(values["name"], "&&", "&"),
@@ -103,7 +109,7 @@ func readModel(id string, values domain.Values, directory string) domain.Model {
 		Variants:         values.Texts("variants"),
 		BedModel:         asset("bed_model"),
 		BedTexture:       asset("bed_texture"),
-		Thumbnail:        asset("thumbnail"),
+		Thumbnail:        thumbnail,
 		DefaultMaterials: values.Texts("default_materials"),
 	}
 }
@@ -160,7 +166,7 @@ func (d *document) presets(kind domain.Kind) ([]domain.Preset, error) {
 func linkPresets(bundle *domain.Bundle) error {
 	printers := conditionCache{candidates: bundle.Printers, results: map[string][]string{}}
 	for i := range bundle.Prints {
-		names, err := printers.matching(bundle.Prints[i], printersCondition)
+		names, err := printers.matching(bundle.Prints[i], compatiblePrinters)
 		if err != nil {
 			return err
 		}
@@ -170,22 +176,23 @@ func linkPresets(bundle *domain.Bundle) error {
 	prints := conditionCache{candidates: bundle.Prints, results: map[string][]string{}}
 	for i := range bundle.Filaments {
 		filament := &bundle.Filaments[i]
-		names, err := printers.matching(*filament, printersCondition)
+		names, err := printers.matching(*filament, compatiblePrinters)
 		if err != nil {
 			return err
 		}
 		filament.Printers = names
-		if filament.Values.Text(printsCondition) == "" {
+		if filament.Values.Text(compatiblePrints+conditionSuffix) == "" && len(filament.Values.Texts(compatiblePrints)) == 0 {
 			continue
 		}
-		if filament.Prints, err = prints.matching(*filament, printsCondition); err != nil {
+		if filament.Prints, err = prints.matching(*filament, compatiblePrints); err != nil {
 			return err
 		}
 	}
 	bundle.Filaments = withPrinters(bundle.Filaments)
 	for _, preset := range slices.Concat(bundle.Prints, bundle.Filaments) {
-		delete(preset.Values, printersCondition)
-		delete(preset.Values, printsCondition)
+		delete(preset.Values, compatiblePrinters)
+		delete(preset.Values, compatiblePrinters+conditionSuffix)
+		delete(preset.Values, compatiblePrints)
 	}
 	return nil
 }
@@ -200,7 +207,12 @@ type conditionCache struct {
 }
 
 func (c *conditionCache) matching(preset domain.Preset, key string) ([]string, error) {
-	source := preset.Values.Text(key)
+	if names := preset.Values.Texts(key); len(names) > 0 {
+		return slices.DeleteFunc(names, func(name string) bool {
+			return !slices.ContainsFunc(c.candidates, func(candidate domain.Preset) bool { return candidate.Name == name })
+		}), nil
+	}
+	source := preset.Values.Text(key + conditionSuffix)
 	if names, found := c.results[source]; found {
 		return names, nil
 	}
@@ -208,7 +220,7 @@ func (c *conditionCache) matching(preset domain.Preset, key string) ([]string, e
 	for _, candidate := range c.candidates {
 		compatible, err := condition.Evaluate(source, environment{values: candidate.Values})
 		if err != nil {
-			return nil, fmt.Errorf("%s of %q for %q: %w", key, preset.Name, candidate.Name, err)
+			return nil, fmt.Errorf("condition of %q for %q: %w", preset.Name, candidate.Name, err)
 		}
 		if compatible {
 			names = append(names, candidate.Name)

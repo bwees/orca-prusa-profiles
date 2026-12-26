@@ -2,6 +2,7 @@ package convert
 
 import (
 	"fmt"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -18,10 +19,11 @@ type namer struct {
 	profile  domain.Profile
 	rewrites map[domain.Kind][]rewriter
 	existing map[domain.Kind]map[string]string
+	targets  map[string]string
 }
 
 func newNamer(profile domain.Profile, existing domain.Library) (*namer, error) {
-	names := &namer{profile: profile, rewrites: map[domain.Kind][]rewriter{}, existing: map[domain.Kind]map[string]string{}}
+	names := &namer{profile: profile, rewrites: map[domain.Kind][]rewriter{}, existing: map[domain.Kind]map[string]string{}, targets: map[string]string{}}
 	for kind, rewrites := range map[domain.Kind][]domain.Rewrite{
 		domain.KindPrint:    profile.PrintNames,
 		domain.KindFilament: profile.FilamentNames,
@@ -38,13 +40,18 @@ func newNamer(profile domain.Profile, existing domain.Library) (*namer, error) {
 		names.existing[kind] = map[string]string{}
 		for _, preset := range existing.Presets(kind) {
 			names.existing[kind][normalize(preset.Name)] = preset.Name
+			if _, target, found := strings.Cut(preset.Name, "@"); found {
+				names.targets[compact(target)] = target
+			}
 		}
 	}
 	return names, nil
 }
 
+func compact(text string) string { return strings.ReplaceAll(strings.ToLower(text), " ", "") }
+
 func normalize(name string) string {
-	name = strings.ReplaceAll(strings.ToLower(name), " ", "")
+	name = compact(name)
 	product, target, found := strings.Cut(name, "@")
 	if !found {
 		return name
@@ -56,27 +63,81 @@ func (n *namer) known(kind domain.Kind, name string) string {
 	if existing, found := n.existing[kind][normalize(name)]; found {
 		return existing
 	}
+	product, target, _ := strings.Cut(name, "@")
+	if spelling, found := n.targets[compact(target)]; found {
+		return product + "@" + spelling
+	}
+	return name
+}
+
+func (n *namer) rewrite(kind domain.Kind, name string) string {
+	for _, rewrite := range n.rewrites[kind] {
+		name = rewrite.pattern.ReplaceAllString(name, rewrite.replace)
+	}
 	return name
 }
 
 func (n *namer) preset(kind domain.Kind, source string) string {
-	for _, rewrite := range n.rewrites[kind] {
-		source = rewrite.pattern.ReplaceAllString(source, rewrite.replace)
-	}
-	return n.known(kind, source)
+	return n.known(kind, n.rewrite(kind, source))
 }
 
-func (n *namer) variant(name, model string) string {
-	return name + " + " + strings.TrimPrefix(model, n.profile.Vendor+" ")
+func commonWords(texts []string) string {
+	return strings.Join(slices.DeleteFunc(strings.Fields(texts[0]), func(word string) bool {
+		return slices.ContainsFunc(texts, func(text string) bool { return !slices.Contains(strings.Fields(text), word) })
+	}), " ")
+}
+
+func (n *namer) belongsTo(name string, printers []*machine) bool {
+	_, target, _ := strings.Cut(name, "@")
+	withoutVendor := func(text string) string { return strings.TrimPrefix(compact(text), compact(n.profile.Vendor)) }
+	return slices.ContainsFunc(printers, func(printer *machine) bool {
+		return withoutVendor(strings.TrimSuffix(printer.name, nozzleSuffix)) == withoutVendor(target)
+	})
+}
+
+func (n *namer) variant(name string, printers []*machine, taken map[string]bool) string {
+	product, target, _ := strings.Cut(name, "@")
+	if strings.HasPrefix(target, n.profile.Vendor) {
+		product += "@" + n.profile.Vendor + " "
+	} else {
+		product += "@"
+	}
+	printers = slices.SortedStableFunc(slices.Values(printers), func(a, b *machine) int { return b.tools() - a.tools() })
+	models := make([]string, len(printers))
+	for i, printer := range printers {
+		models[i] = strings.TrimSpace(strings.TrimPrefix(strings.TrimSuffix(printer.name, nozzleSuffix), n.profile.Vendor))
+	}
+	var candidates []string
+	shared := commonWords(models)
+	if family, _, _ := strings.Cut(shared, " "); family != "" && strings.HasPrefix(models[0], family+" ") {
+		candidates = append(candidates, product+shared)
+	}
+	for i, printer := range printers {
+		if !strings.HasSuffix(target, printer.nozzle) {
+			candidates = append(candidates, product+strings.TrimSpace(strings.TrimSuffix(models[i], printer.nozzle)))
+		}
+		candidates = append(candidates, product+models[i])
+	}
+	for number := 2; ; number++ {
+		for _, candidate := range candidates {
+			if !taken[candidate] {
+				return candidate
+			}
+		}
+		candidates = []string{fmt.Sprintf("%s (%d)", name, number)}
+	}
 }
 
 func (n *namer) group(kind domain.Kind, source string) string {
-	product, target, _ := strings.Cut(n.preset(kind, source), "@")
+	name := n.preset(kind, source)
 	if kind == domain.KindFilament {
-		return strings.TrimSpace(product)
+		return productName(name)
 	}
+	_, target, _ := strings.Cut(name, "@")
 	return target
 }
+
+const nozzleSuffix = " nozzle"
 
 var nozzleVariant = regexp.MustCompile(`^(\D*?)\s*([\d.]+)$`)
 
@@ -120,12 +181,12 @@ func (n *namer) machines(bundle domain.Bundle) (map[string]*machine, error) {
 		if split[base] {
 			entry.model += variants[name]
 		}
-		entry.name = n.known(domain.KindPrinter, base+variants[name]+" "+entry.nozzle+" nozzle")
+		entry.name = n.known(domain.KindPrinter, base+variants[name]+" "+entry.nozzle+nozzleSuffix)
 	}
 	return assignments, nil
 }
 
-func (c *conversion) models(bundle domain.Bundle, filaments []domain.TargetPreset) []domain.TargetModel {
+func (c *conversion) models(bundle domain.Bundle, library domain.Library) []domain.TargetModel {
 	sources := map[string]domain.Model{}
 	for _, model := range bundle.Models {
 		sources[model.ID] = model
@@ -135,43 +196,69 @@ func (c *conversion) models(bundle domain.Bundle, filaments []domain.TargetPrese
 		kept[model.Name] = model
 	}
 	var models []domain.TargetModel
-	for _, name := range c.order {
-		printer := c.printers[name]
-		index := slices.IndexFunc(models, func(model domain.TargetModel) bool { return model.Name == printer.model })
-		if index >= 0 {
-			models[index].Nozzles = append(models[index].Nozzles, printer.nozzle)
-			continue
+	positions := map[string]int{}
+	for _, preset := range library.Printers {
+		name, nozzle := preset.Settings.First("printer_model"), preset.Settings.First("printer_variant")
+		position, found := positions[name]
+		if !found {
+			position = len(models)
+			positions[name] = position
+			models = append(models, c.model(name, preset, sources, kept))
 		}
-		origin := sources[printer.values.text("printer_model")]
-		model := domain.TargetModel{
-			Name: printer.model, Source: origin.ID, Family: c.profile.ModelFamily, Nozzles: []string{printer.nozzle},
-			BedModel: origin.BedModel, BedTexture: origin.BedTexture, Cover: origin.Thumbnail,
-			DefaultMaterials: defaultMaterials(origin, printer, filaments),
+		model := &models[position]
+		model.Nozzles = append(model.Nozzles, nozzle)
+		slices.Sort(model.Nozzles)
+		materials := defaultMaterials(sources[model.Source], preset.Name, library.Filaments)
+		for _, material := range append(materials, preset.Settings.First("default_filament_profile")) {
+			if !slices.Contains(model.DefaultMaterials, material) {
+				model.DefaultMaterials = append(model.DefaultMaterials, material)
+			}
 		}
-		if old, found := kept[printer.model]; found {
-			model.BedModel, model.BedTexture, model.Cover = old.BedModel, old.BedTexture, old.Cover
-		}
-		models = append(models, model)
-	}
-	for i := range models {
-		slices.Sort(models[i].Nozzles)
 	}
 	return models
 }
 
-func defaultMaterials(model domain.Model, printer *machine, filaments []domain.TargetPreset) []string {
-	products := []string{}
-	for _, material := range model.DefaultMaterials {
-		product, _, _ := strings.Cut(material, "@")
-		products = append(products, strings.TrimSpace(product))
+func (c *conversion) model(name string, printer domain.TargetPreset, sources map[string]domain.Model, kept map[string]domain.TargetModel) domain.TargetModel {
+	old, exists := kept[name]
+	if printer.CarriedOver {
+		old.Nozzles = nil
+		return old
+	}
+	origin := sources[c.printers[printer.Sources[0]].values.text("printer_model")]
+	model := domain.TargetModel{
+		Name: name, Source: origin.ID, Family: c.profile.ModelFamily,
+		BedModel: origin.BedModel, BedTexture: origin.BedTexture, Cover: origin.Thumbnail,
+	}
+	if exists {
+		model.BedModel, model.BedTexture, model.Cover = old.BedModel, old.BedTexture, old.Cover
+		return model
+	}
+	for _, other := range c.existing.Models {
+		if filepath.Base(other.BedModel) == filepath.Base(model.BedModel) {
+			model.BedModel = other.BedModel
+		}
+		if filepath.Base(other.BedTexture) == filepath.Base(model.BedTexture) {
+			model.BedTexture = other.BedTexture
+		}
+	}
+	return model
+}
+
+func defaultMaterials(model domain.Model, printer string, filaments []domain.TargetPreset) []string {
+	products := make([]string, len(model.DefaultMaterials))
+	for i, material := range model.DefaultMaterials {
+		products[i] = productName(material)
 	}
 	var materials []string
 	for _, filament := range filaments {
-		product, _, _ := strings.Cut(filament.Sources[0], "@")
-		product = strings.TrimSpace(product)
-		if slices.Contains(filament.Printers, printer.name) && slices.Contains(products, product) && len(filament.Prints) == 0 {
+		if !filament.CarriedOver && slices.Contains(filament.Printers, printer) && slices.Contains(products, productName(filament.Sources[0])) {
 			materials = append(materials, filament.Name)
 		}
 	}
 	return materials
+}
+
+func productName(preset string) string {
+	name, _, _ := strings.Cut(preset, "@")
+	return strings.TrimSpace(name)
 }

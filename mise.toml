@@ -1,0 +1,53 @@
+[tools]
+go = "1.27.5"
+
+[env]
+PRUSA_SLICER = "{{ get_env(name='PRUSA_SLICER', default='prusa-slicer') }}"
+ORCA_SLICER = "{{ get_env(name='ORCA_SLICER', default='orca-slicer') }}"
+
+[tasks.sources]
+description = "Get the PrusaSlicer bundles and the OrcaSlicer profiles"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+get() {
+  test -d "build/$1" || git clone --quiet --depth 1 --filter=blob:none --no-checkout --branch "$3" "$2" "build/$1"
+  git -C "build/$1" sparse-checkout set --no-cone "${@:4}"
+  git -C "build/$1" fetch --quiet --depth 1 origin "$3"
+  git -C "build/$1" checkout --quiet --force FETCH_HEAD
+}
+mkdir -p build
+get bundles https://github.com/prusa3d/PrusaSlicer-settings-prusa-fff.git main '/*'
+get orca https://github.com/OrcaSlicer/OrcaSlicer.git main /scripts/ /resources/profiles/ /resources/printers/ /resources/info/ /src/libslic3r/ /src/slic3r/GUI/Tab.cpp /docs/
+get orca-2.4.2 https://github.com/OrcaSlicer/OrcaSlicer.git v2.4.2 /resources/profiles/
+'''
+
+[tasks.convert]
+description = "Write the Prusa profiles into build/orca"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+bundle=$(find build/bundles/PrusaResearch -name '*.ini' | sort -V | tail -1)
+git -C build/orca checkout --quiet -- resources
+git -C build/orca clean -fdq resources
+go run ./cmd/orca-profiles convert -source "$bundle" -profiles build/orca/resources/profiles -links build/links.json
+cd build/orca
+for command in normalize update-index generate-id; do
+  python3 scripts/orca_profile_tool.py "$command" --vendor Prusa | tail -1
+done
+python3 scripts/orca_profile_tool.py legacy-compat --base ../orca-2.4.2/resources/profiles
+python3 scripts/orca_profile_tool.py check | tail -5
+'''
+
+[tasks.verify]
+description = "Slice with the two slicers and compare the G-code"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+bundle=$(find build/bundles/PrusaResearch -name '*.ini' | sort -V | tail -1)
+go run ./cmd/orca-profiles verify -source "$bundle" -profiles build/orca/resources/profiles -links build/links.json \
+  -output build/verification -prusa-slicer "$PRUSA_SLICER" -orca-slicer "$ORCA_SLICER" "$@"
+'''
+
+[tasks.test]
+run = ["go vet ./...", "go test ./..."]

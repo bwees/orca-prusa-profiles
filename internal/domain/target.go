@@ -67,3 +67,15 @@ func (l Library) Presets(kind Kind) []TargetPreset {
 		return l.Filaments
 	}
 }
+
+func (l Library) Links() []Link {
+	var links []Link
+	for _, kind := range []Kind{KindPrinter, KindPrint, KindFilament} {
+		for _, preset := range l.Presets(kind) {
+			for _, source := range preset.Sources {
+				links = append(links, Link{Kind: kind, Source: source, Target: preset.Name})
+			}
+		}
+	}
+	return links
+}

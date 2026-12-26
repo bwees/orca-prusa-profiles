@@ -69,6 +69,7 @@ func (a *assembler) printer(machine machine, tool tool) (domain.Preset, error) {
 	}
 	moveExtruderOptions(printer.Values, prints, machine.slotCount)
 	for _, print := range prints {
+		addPrintDefaults(print.values)
 		a.prints.add(printer.Name, print.preset, nil)
 	}
 	return printer, a.addFilaments(printer, prints)
@@ -173,6 +174,8 @@ func (a *assembler) addFilaments(printer domain.Preset, prints []flatPrint) erro
 				if len(a.scope.FilamentVendors) > 0 && !slices.Contains(a.scope.FilamentVendors, filament.values.Text(optionVendor)) {
 					continue
 				}
+				filament.values = maps.Clone(filament.values)
+				writePressureAdvance(filament.values, printer.Values[optionFlavor])
 				a.filaments.add(printer.Name, filament, printsOf[result])
 				if shortName(filament.name) == defaultFilament {
 					printer.Values[optionDefaultFilament] = serialize(typeStrings, filament.name)

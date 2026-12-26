@@ -291,12 +291,12 @@ variants:
 	require.NoError(t, err)
 
 	assert.Equal(t, map[string]domain.Values{
-		"0.10mm": {"layer_height": "0.1", "perimeters": "2"},
-		"0.20mm": {"layer_height": "0.2", "perimeters": "2"},
+		"0.10mm": withDefaults(domain.Values{"layer_height": "0.1", "perimeters": "2"}),
+		"0.20mm": withDefaults(domain.Values{"layer_height": "0.2", "perimeters": "2"}),
 	}, valuesFor(t, bundle.Prints, singleNozzle))
 	assert.Equal(t, map[string]domain.Values{
-		"0.20mm QUALITY":   {"layer_height": "0.2", "perimeters": "3", "retract_length": "0.7"},
-		"0.20mm SPEED @2T": {"layer_height": "0.2", "perimeters": "2"},
+		"0.20mm QUALITY":   withDefaults(domain.Values{"layer_height": "0.2", "perimeters": "3", "retract_length": "0.7"}),
+		"0.20mm SPEED @2T": withDefaults(domain.Values{"layer_height": "0.2", "perimeters": "2"}),
 	}, valuesFor(t, bundle.Prints, doubleNozzle))
 	for _, printer := range bundle.Printers {
 		if printer.Name == doubleNozzle {
@@ -396,4 +396,25 @@ func TestToLegacyWritesPrusaSlicerSyntax(t *testing.T) {
 		"idle_temperature": nil,
 		"filament_notes":   "",
 	}))
+}
+
+func withDefaults(values domain.Values) domain.Values {
+	addPrintDefaults(values)
+	return values
+}
+
+func TestPressureAdvanceBecomesFilamentGCode(t *testing.T) {
+	for _, example := range []struct {
+		mode, firmware, expected string
+	}{
+		{"automatic_calibration", "marlin2", "M142 S36\nM572 S0.02 ; Pressure advance\nM573 R"},
+		{"enabled", "marlin2", "M142 S36\nM572 S0.02 ; Pressure advance"},
+		{"automatic_calibration", "marlin", "M142 S36\nM900 K0.02 ; Pressure advance"},
+		{"", "marlin2", "M142 S36"},
+	} {
+		values := domain.Values{"start_filament_gcode": `"M142 S36"`, "pressure_advance": example.mode, "pressure_advance_value": "0.02"}
+		writePressureAdvance(values, example.firmware)
+		assert.Equal(t, []string{example.expected}, values.Texts("start_filament_gcode"))
+		assert.Len(t, values, 1)
+	}
 }

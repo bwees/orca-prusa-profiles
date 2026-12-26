@@ -189,7 +189,6 @@ func (a *analyzer) tag(key, value string) {
 
 func (a *analyzer) changeLayer() {
 	a.report.LayerZ = append(a.report.LayerZ, a.machine.position[axisZ])
-	a.feature = FeatureUndefined
 	a.completeStart()
 }
 

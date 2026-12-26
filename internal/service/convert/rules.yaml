@@ -66,15 +66,18 @@ printer:
     z_offset: z_offset
   constant:
     auxiliary_fan: "0"
+    bed_temperature_formula: by_first_filament
     purge_in_prime_tower: "0"
     scan_first_layer: "0"
-    support_multi_bed_types: "1"
+    support_multi_bed_types: "0"
     wipe_tower_type: type2
   drop:
     autoemit_temperature_commands: OrcaSlicer always adds the temperature commands that the start G-code does not contain.
     bed_custom_model: The machine model file gives the bed model.
     bed_custom_texture: The machine model file gives the bed texture.
     binary_gcode: OrcaSlicer writes text G-code only.
+    enable_pressure_advance_during_ramming: OrcaSlicer has no pressure advance option for the ramming.
+    stuck_filament_detection: OrcaSlicer has no commands for the stuck filament detection.
     custom_parameters_printer: OrcaSlicer has no custom parameters.
     octoprint_apikey: This is user data.
     octoprint_host: This is user data.
@@ -99,7 +102,6 @@ print:
     bottom_fill_pattern: bottom_surface_pattern
     bottom_solid_layers: bottom_shell_layers
     bottom_solid_min_thickness: bottom_shell_thickness
-    bridge_acceleration: bridge_acceleration
     bridge_angle: bridge_angle
     bridge_flow_ratio: bridge_flow
     bridge_speed: bridge_speed
@@ -112,7 +114,6 @@ print:
     draft_shield: draft_shield
     elefant_foot_compensation: elefant_foot_compensation
     ensure_vertical_shell_thickness: ensure_vertical_shell_thickness
-    external_perimeter_acceleration: outer_wall_acceleration
     external_perimeters_first: wall_sequence
     extra_perimeters_on_overhangs: extra_perimeters_on_overhangs
     fill_angle: infill_direction
@@ -122,7 +123,6 @@ print:
     fuzzy_skin: fuzzy_skin
     fuzzy_skin_point_dist: fuzzy_skin_point_distance
     fuzzy_skin_thickness: fuzzy_skin_thickness
-    gap_fill_enabled: gap_fill_target
     gcode_comments: gcode_comments
     gcode_resolution: resolution
     infill_acceleration: sparse_infill_acceleration
@@ -175,7 +175,6 @@ print:
     skirts: skirt_loops
     slice_closing_radius: slice_closing_radius
     slicing_mode: slicing_mode
-    solid_infill_acceleration: internal_solid_infill_acceleration
     solid_infill_below_area: minimum_sparse_infill_area
     spiral_vase: spiral_mode
     staggered_inner_seams: staggered_inner_seams
@@ -190,7 +189,6 @@ print:
     support_material_interface_contact_loops: support_interface_loop_pattern
     support_material_interface_extruder: support_interface_filament
     support_material_interface_layers: support_interface_top_layers
-    support_material_interface_pattern: support_interface_pattern
     support_material_pattern: support_base_pattern
     support_material_spacing: support_base_pattern_spacing
     support_material_speed: support_speed
@@ -207,10 +205,8 @@ print:
     toolchange_ordering: toolchange_ordering
     top_fill_pattern: top_surface_pattern
     top_one_perimeter_type: only_one_wall_top
-    top_solid_infill_acceleration: top_surface_acceleration
     top_solid_layers: top_shell_layers
     top_solid_min_thickness: top_shell_thickness
-    travel_acceleration: travel_acceleration
     travel_speed: travel_speed
     travel_speed_z: travel_speed_z
     wall_distribution_count: wall_distribution_count
@@ -232,17 +228,24 @@ print:
   constant:
     bridge_density: 100%
     bridge_line_width: "0"
-    detect_narrow_internal_solid_infill: "0"
+    brim_use_efc_outline: "1"
+    detect_narrow_internal_solid_infill: "1"
+    gap_fill_target: nowhere
     initial_layer_travel_acceleration: 100%
     initial_layer_travel_speed: 100%
+    internal_bridge_flow: "1"
     internal_bridge_speed: 100%
+    ironing_angle: "45"
     min_width_top_surface: 100%
     precise_outer_wall: "0"
+    retract_after_outer_wall: "0"
     role_based_wipe_speed: "0"
     slow_down_layers: "0"
     small_perimeter_threshold: "6.5"
     support_remove_small_overhang: "0"
     thick_internal_bridges: "1"
+    tree_support_auto_brim: "0"
+    tree_support_brim_width: "0"
     wipe_speed: 80%
     wipe_tower_wall_type: cone
   drop:
@@ -250,12 +253,13 @@ print:
     bed_temperature_extruder: OrcaSlicer selects the bed temperature with a machine option.
     colorprint_heights: This is project data.
     custom_parameters_print: OrcaSlicer has no custom parameters.
+    dynamic_overhang_speeds: PrusaSlicer replaced this old option with overhang_speed_0 to overhang_speed_3.
     duplicate_distance: This is a tool of the PrusaSlicer window.
     external_fill_pattern: PrusaSlicer ignores this old option.
     extra_perimeters: PrusaSlicer 2.8 and later ignore this option when the value is 0.
     extrusion_axis: The two slicers use the E axis.
     first_layer_acceleration_over_raft: OrcaSlicer uses the acceleration of the feature above a raft.
-    first_layer_speed_over_raft: OrcaSlicer uses the speed of the feature above a raft.
+    first_layer_speed_over_raft: OrcaSlicer uses the first layer speed above a raft.
     gcode_substitutions: OrcaSlicer has no G-code substitutions.
     infill_only_where_needed: PrusaSlicer ignores this old option.
     max_volumetric_extrusion_rate_slope_negative: OrcaSlicer has one slope for the two directions.
@@ -267,7 +271,7 @@ print:
     support_tree_branch_diameter_double_wall: OrcaSlicer selects the wall count of tree supports.
     "top solid_infill_speed": The source file has an option name with an error.
     travel_short_distance_acceleration: OrcaSlicer has one travel acceleration.
-    wipe_tower_rotation_angle: This is project data.
+    wipe_tower_rotation_angle: PrusaSlicer 2.9 and later ignore this option in a preset.
     wipe_tower_x: This is project data.
     wipe_tower_y: This is project data.
     wiping_volumes_matrix: This is project data.
@@ -277,6 +281,7 @@ filament:
   rename:
     chamber_minimal_temperature: chamber_minimal_temperature
     chamber_temperature: chamber_temperature
+    compatible_prints_condition: compatible_prints_condition
     end_filament_gcode: filament_end_gcode
     extrusion_multiplier: filament_flow_ratio
     fan_always_on: reduce_fan_stop_start_freq
@@ -290,10 +295,8 @@ filament:
     filament_deretract_speed: filament_deretraction_speed
     filament_diameter: filament_diameter
     filament_flush_speed: filament_flush_volumetric_speed
-    filament_flush_volume: filament_prime_volume
     filament_loading_speed: filament_loading_speed
     filament_loading_speed_start: filament_loading_speed_start
-    filament_max_volumetric_speed: filament_max_volumetric_speed
     filament_minimal_purge_on_wipe_tower: filament_minimal_purge_on_wipe_tower
     filament_multitool_ramming: filament_multitool_ramming
     filament_multitool_ramming_flow: filament_multitool_ramming_flow
@@ -321,6 +324,7 @@ filament:
     filament_wipe: filament_wipe
     first_layer_temperature: nozzle_temperature_initial_layer
     full_fan_speed_layer: full_fan_speed_layer
+    max_fan_speed: fan_max_speed
     min_fan_speed: fan_min_speed
     min_print_speed: slow_down_min_speed
     slowdown_below_layer_time: slow_down_layer_time
@@ -335,23 +339,42 @@ filament:
     cooling_perimeter_transition_distance: OrcaSlicer has no speed transition along a wall.
     cooling_slowdown_logic: OrcaSlicer slows down all the features of a layer in the same way.
     custom_parameters_filament: OrcaSlicer has no custom parameters.
-    filament_infill_max_crossing_speed: OrcaSlicer has no infill speed limit in the filament preset.
+    filament_infill_max_crossing_speed: OrcaSlicer has no speed limit for crossing infill patterns.
     filament_infill_max_speed: OrcaSlicer has no infill speed limit in the filament preset.
+    filament_load_time: OrcaSlicer has the load time in the machine preset, which uses the default filament.
+    filament_purge_multiplier: OrcaSlicer has one purge volume for all filaments. prime_volume contains multimaterial_purging without this multiplier.
+    filament_ramming_initial_delay: OrcaSlicer has no delay before the ramming.
+    filament_ramming_temperature_delta: OrcaSlicer has no temperature change for the ramming.
     filament_seam_gap_distance: OrcaSlicer has no seam gap in the filament preset.
     filament_settings_id: OrcaSlicer writes this value.
     filament_spool_weight: OrcaSlicer has no spool weight in the filament preset.
     filament_travel_lift_before_obstacle: OrcaSlicer has no lift before an obstacle.
     filament_travel_slope: OrcaSlicer has a travel slope in the machine preset only.
+    filament_unload_time: OrcaSlicer has the unload time in the machine preset, which uses the default filament.
+
+filament_types:
+  ABS: {temperature_vitrification: "110"}
+  ASA: {temperature_vitrification: "110"}
+  FLEX: {temperature_vitrification: "60"}
+  HIPS: {temperature_vitrification: "100"}
+  PA: {temperature_vitrification: "108"}
+  PC: {temperature_vitrification: "140"}
+  PETG: {temperature_vitrification: "80"}
+  PLA: {temperature_vitrification: "60"}
+  PP: {temperature_vitrification: "110"}
+  PVA: {temperature_vitrification: "50"}
+  PVB: {temperature_vitrification: "50"}
 
 values:
+  travel_slope: {"0": "90"}
+  host_type: {"": prusalink}
   enable_arc_fitting: {emit_center: enabled}
   sparse_infill_pattern: {stars: tri-hexagon}
   top_surface_pattern: {monotoniclines: monotonicline}
   bottom_surface_pattern: {monotoniclines: monotonicline}
   brim_type: {}
-  draft_shield: {limited: enabled}
-  ensure_vertical_shell_thickness: {"0": none, disabled: none, partial: ensure_critical_only, "1": ensure_all, enabled: ensure_all}
-  gap_fill_target: {"0": nowhere, "1": everywhere}
+  draft_shield: {limited: disabled}
+  ensure_vertical_shell_thickness: {"0": ensure_moderate, disabled: ensure_moderate, partial: ensure_critical_only, "1": ensure_all, enabled: ensure_all}
   only_one_wall_top: {none: "0", top: "1", topmost: "1"}
   print_sequence: {"0": by layer, "1": by object}
   seam_position: {rear: back}

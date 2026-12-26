@@ -9,15 +9,18 @@
  },
  "activate_air_filtration": {
   "scope": "filament",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "activate_air_filtration_during_print": {
   "scope": "filament",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "activate_air_filtration_on_completion": {
   "scope": "filament",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "activate_chamber_temp_control": {
   "scope": "filament",
@@ -56,23 +59,28 @@
  },
  "adaptive_pressure_advance": {
   "scope": "filament",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "adaptive_pressure_advance_bridges": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "adaptive_pressure_advance_model": {
   "scope": "filament",
-  "type": "Strings"
+  "type": "Strings",
+  "values_per_extruder": 1
  },
  "adaptive_pressure_advance_overhangs": {
   "scope": "filament",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "additional_cooling_fan_speed": {
   "scope": "filament",
-  "type": "Ints"
+  "type": "Ints",
+  "values_per_extruder": 1
  },
  "additional_fan_full_speed_layer": {
   "scope": "filament",
@@ -413,7 +421,8 @@
  },
  "complete_print_exhaust_fan_speed": {
   "scope": "filament",
-  "type": "Ints"
+  "type": "Ints",
+  "values_per_extruder": 1
  },
  "cool_plate_temp": {
   "scope": "filament",
@@ -482,7 +491,8 @@
  },
  "deretraction_speed": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "detect_narrow_internal_solid_infill": {
   "scope": "process",
@@ -523,7 +533,8 @@
  },
  "during_print_exhaust_fan_speed": {
   "scope": "filament",
-  "type": "Ints"
+  "type": "Ints",
+  "values_per_extruder": 1
  },
  "elefant_foot_compensation": {
   "scope": "process",
@@ -599,7 +610,8 @@
  },
  "enable_pressure_advance": {
   "scope": "filament",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "enable_prime_tower": {
   "scope": "process",
@@ -693,7 +705,8 @@
  },
  "extruder_colour": {
   "scope": "machine",
-  "type": "Strings"
+  "type": "Strings",
+  "values_per_extruder": 1
  },
  "extruder_max_nozzle_count": {
   "scope": "machine",
@@ -701,7 +714,8 @@
  },
  "extruder_offset": {
   "scope": "machine",
-  "type": "Points"
+  "type": "Points",
+  "values_per_extruder": 1
  },
  "extruder_printable_area": {
   "scope": "machine",
@@ -717,7 +731,8 @@
   "values": [
    "Direct Drive",
    "Bowden"
-  ]
+  ],
+  "values_per_extruder": 1
  },
  "extruder_variant_list": {
   "scope": "machine",
@@ -747,11 +762,13 @@
  },
  "fan_max_speed": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "fan_min_speed": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "fan_speedup_overhangs": {
   "scope": "machine",
@@ -767,7 +784,8 @@
  },
  "filament_adaptive_volumetric_speed": {
   "scope": "filament",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "filament_adhesiveness_category": {
   "scope": "filament",
@@ -787,7 +805,8 @@
  },
  "filament_cooling_before_tower": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_cooling_final_speed": {
   "scope": "filament",
@@ -812,7 +831,8 @@
  "filament_deretraction_speed": {
   "nullable": true,
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_dev_ams_drying_ams_limitations": {
   "scope": "filament",
@@ -860,15 +880,18 @@
  },
  "filament_extruder_variant": {
   "scope": "filament",
-  "type": "Strings"
+  "type": "Strings",
+  "values_per_extruder": 1
  },
  "filament_flow_ratio": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_flush_temp": {
   "scope": "filament",
-  "type": "Ints"
+  "type": "Ints",
+  "values_per_extruder": 1
  },
  "filament_flush_temp_fast": {
   "scope": "filament",
@@ -876,7 +899,8 @@
  },
  "filament_flush_volumetric_speed": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_idle_travel_cooling_enabled": {
   "scope": "filament",
@@ -884,19 +908,23 @@
  },
  "filament_ironing_flow": {
   "scope": "filament",
-  "type": "Percents"
+  "type": "Percents",
+  "values_per_extruder": 1
  },
  "filament_ironing_inset": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_ironing_spacing": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_ironing_speed": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_is_support": {
   "scope": "filament",
@@ -913,31 +941,38 @@
  "filament_long_retractions_when_cut": {
   "nullable": true,
   "scope": "filament",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "filament_max_external_volumetric_speed": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_max_volumetric_speed": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_minimal_purge_on_wipe_tower": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_multitool_ramming": {
   "scope": "filament",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "filament_multitool_ramming_flow": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_multitool_ramming_volume": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_notes": {
   "scope": "filament",
@@ -945,15 +980,18 @@
  },
  "filament_pre_cooling_temperature": {
   "scope": "filament",
-  "type": "Ints"
+  "type": "Ints",
+  "values_per_extruder": 1
  },
  "filament_pre_cooling_temperature_nc": {
   "scope": "filament",
-  "type": "Ints"
+  "type": "Ints",
+  "values_per_extruder": 1
  },
  "filament_preheat_temperature_delta": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_prime_tower_speed_factor_curve": {
   "scope": "filament",
@@ -977,48 +1015,58 @@
  },
  "filament_ramming_travel_time": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_ramming_travel_time_nc": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_ramming_volumetric_speed": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_ramming_volumetric_speed_nc": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_retract_after_wipe": {
   "nullable": true,
   "scope": "filament",
-  "type": "Percents"
+  "type": "Percents",
+  "values_per_extruder": 1
  },
  "filament_retract_before_wipe": {
   "nullable": true,
   "scope": "filament",
-  "type": "Percents"
+  "type": "Percents",
+  "values_per_extruder": 1
  },
  "filament_retract_length_nc": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_retract_length_toolchange": {
   "nullable": true,
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_retract_lift_above": {
   "nullable": true,
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_retract_lift_below": {
   "nullable": true,
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_retract_lift_enforce": {
   "nullable": true,
@@ -1029,42 +1077,50 @@
    "Top Only",
    "Bottom Only",
    "Top and Bottom"
-  ]
+  ],
+  "values_per_extruder": 1
  },
  "filament_retract_restart_extra": {
   "nullable": true,
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_retract_restart_extra_toolchange": {
   "nullable": true,
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_retract_when_changing_layer": {
   "nullable": true,
   "scope": "filament",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "filament_retraction_distances_when_cut": {
   "nullable": true,
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_retraction_length": {
   "nullable": true,
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_retraction_minimum_travel": {
   "nullable": true,
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_retraction_speed": {
   "nullable": true,
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_shrink": {
   "scope": "filament",
@@ -1133,17 +1189,20 @@
  "filament_wipe": {
   "nullable": true,
   "scope": "filament",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "filament_wipe_distance": {
   "nullable": true,
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_z_hop": {
   "nullable": true,
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "filament_z_hop_types": {
   "nullable": true,
@@ -1154,7 +1213,8 @@
    "Normal Lift",
    "Slope Lift",
    "Spiral Lift"
-  ]
+  ],
+  "values_per_extruder": 1
  },
  "file_start_gcode": {
   "scope": "machine",
@@ -1414,15 +1474,18 @@
  },
  "hotend_cooling_rate": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "hotend_cooling_rate_on_rack": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "hotend_heating_rate": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "idle_temperature": {
   "scope": "filament",
@@ -1836,11 +1899,13 @@
  },
  "long_retractions_when_cut": {
   "scope": "machine",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "long_retractions_when_ec": {
   "scope": "filament",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "machine_bed_mass_Y": {
   "scope": "machine",
@@ -1860,31 +1925,38 @@
  },
  "machine_max_acceleration_e": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_acceleration_extruding": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_acceleration_retracting": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_acceleration_travel": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_acceleration_x": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_acceleration_y": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_acceleration_z": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_force_Y": {
   "scope": "machine",
@@ -1892,23 +1964,28 @@
  },
  "machine_max_jerk_e": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_jerk_x": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_jerk_y": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_jerk_z": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_junction_deviation": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_printed_mass": {
   "scope": "machine",
@@ -1916,19 +1993,23 @@
  },
  "machine_max_speed_e": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_speed_x": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_speed_y": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_max_speed_z": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 2
  },
  "machine_min_extruding_rate": {
   "scope": "machine",
@@ -1984,7 +2065,8 @@
  },
  "max_layer_height": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "max_resonance_avoidance_speed": {
   "scope": "machine",
@@ -2012,7 +2094,8 @@
  },
  "min_layer_height": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "min_length_factor": {
   "scope": "process",
@@ -2048,11 +2131,13 @@
  },
  "nozzle_diameter": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "nozzle_flush_dataset": {
   "scope": "machine",
-  "type": "Ints"
+  "type": "Ints",
+  "values_per_extruder": 1
  },
  "nozzle_height": {
   "scope": "machine",
@@ -2064,19 +2149,23 @@
  },
  "nozzle_temperature": {
   "scope": "filament",
-  "type": "Ints"
+  "type": "Ints",
+  "values_per_extruder": 1
  },
  "nozzle_temperature_initial_layer": {
   "scope": "filament",
-  "type": "Ints"
+  "type": "Ints",
+  "values_per_extruder": 1
  },
  "nozzle_temperature_range_high": {
   "scope": "filament",
-  "type": "Ints"
+  "type": "Ints",
+  "values_per_extruder": 1
  },
  "nozzle_temperature_range_low": {
   "scope": "filament",
-  "type": "Ints"
+  "type": "Ints",
+  "values_per_extruder": 1
  },
  "nozzle_type": {
   "scope": "machine",
@@ -2087,11 +2176,13 @@
    "stainless_steel",
    "tungsten_carbide",
    "brass"
-  ]
+  ],
+  "values_per_extruder": 1
  },
  "nozzle_volume": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "only_one_wall_bottom": {
   "scope": "process",
@@ -2247,7 +2338,8 @@
  },
  "pressure_advance": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "prime_tower_acceleration": {
   "scope": "process",
@@ -2404,11 +2496,13 @@
  },
  "printer_extruder_id": {
   "scope": "machine",
-  "type": "Ints"
+  "type": "Ints",
+  "values_per_extruder": 1
  },
  "printer_extruder_variant": {
   "scope": "machine",
-  "type": "Strings"
+  "type": "Strings",
+  "values_per_extruder": 1
  },
  "printer_model": {
   "scope": "machine",
@@ -2563,23 +2657,28 @@
  },
  "retract_after_wipe": {
   "scope": "machine",
-  "type": "Percents"
+  "type": "Percents",
+  "values_per_extruder": 1
  },
  "retract_before_wipe": {
   "scope": "machine",
-  "type": "Percents"
+  "type": "Percents",
+  "values_per_extruder": 1
  },
  "retract_length_toolchange": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "retract_lift_above": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "retract_lift_below": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "retract_lift_enforce": {
   "scope": "machine",
@@ -2589,39 +2688,48 @@
    "Top Only",
    "Bottom Only",
    "Top and Bottom"
-  ]
+  ],
+  "values_per_extruder": 1
  },
  "retract_restart_extra": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "retract_restart_extra_toolchange": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "retract_when_changing_layer": {
   "scope": "machine",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "retraction_distances_when_cut": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "retraction_distances_when_ec": {
   "scope": "filament",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "retraction_length": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "retraction_minimum_travel": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "retraction_speed": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "role_based_wipe_speed": {
   "scope": "process",
@@ -3373,7 +3481,8 @@
  },
  "travel_slope": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "travel_speed": {
   "scope": "process",
@@ -3457,7 +3566,8 @@
  },
  "volumetric_speed_coefficients": {
   "scope": "filament",
-  "type": "Strings"
+  "type": "Strings",
+  "values_per_extruder": 1
  },
  "wait_for_temp_on_wipe_tower": {
   "scope": "machine",
@@ -3522,7 +3632,8 @@
  },
  "wipe": {
   "scope": "machine",
-  "type": "Bools"
+  "type": "Bools",
+  "values_per_extruder": 1
  },
  "wipe_before_external_loop": {
   "scope": "process",
@@ -3530,7 +3641,8 @@
  },
  "wipe_distance": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "wipe_inward": {
   "scope": "process",
@@ -3639,7 +3751,8 @@
  },
  "z_hop": {
   "scope": "machine",
-  "type": "Floats"
+  "type": "Floats",
+  "values_per_extruder": 1
  },
  "z_hop_types": {
   "scope": "machine",
@@ -3649,7 +3762,8 @@
    "Normal Lift",
    "Slope Lift",
    "Spiral Lift"
-  ]
+  ],
+  "values_per_extruder": 1
  },
  "z_offset": {
   "scope": "machine",

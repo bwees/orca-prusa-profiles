@@ -1,13 +1,22 @@
 package orcatree
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"maps"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/bwees/orca-prusa-profiles/internal/domain"
 	"github.com/bwees/orca-prusa-profiles/internal/schema"
+)
+
+const (
+	firstVersion     = "01.00.00.00"
+	sharedVendor     = "OrcaFilamentLibrary"
+	filamentVariants = "filament_extruder_variant"
 )
 
 type Repository struct{}
@@ -17,6 +26,10 @@ func New() *Repository { return &Repository{} }
 func (r *Repository) Read(directory, vendor string) (domain.Library, error) {
 	library := domain.Library{Vendor: vendor}
 	index, err := readJSON[map[string]any](filepath.Join(directory, vendor+fileExtension))
+	if errors.Is(err, fs.ErrNotExist) {
+		library.Version = firstVersion
+		return library, nil
+	}
 	if err != nil {
 		return library, err
 	}
@@ -29,7 +42,11 @@ func (r *Repository) Read(directory, vendor string) (domain.Library, error) {
 		library.Models = append(library.Models, model)
 	}
 	for _, layout := range layouts {
-		presets, err := readPresets(filepath.Join(directory, vendor), entries(index[layout.list]))
+		resolved, err := sharedPresets(directory, layout)
+		if err != nil {
+			return library, err
+		}
+		presets, err := readPresets(filepath.Join(directory, vendor), entries(index[layout.list]), resolved)
 		if err != nil {
 			return library, err
 		}
@@ -85,8 +102,20 @@ func readModel(directory, path string) (domain.TargetModel, error) {
 	}, nil
 }
 
-func readPresets(directory string, entries []indexEntry) ([]domain.TargetPreset, error) {
+func sharedPresets(directory string, layout layout) (map[string]map[string]any, error) {
 	resolved := map[string]map[string]any{}
+	index, err := readJSON[map[string]any](filepath.Join(directory, sharedVendor+fileExtension))
+	if errors.Is(err, fs.ErrNotExist) {
+		return resolved, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	_, err = readPresets(filepath.Join(directory, sharedVendor), entries(index[layout.list]), resolved)
+	return resolved, err
+}
+
+func readPresets(directory string, entries []indexEntry, resolved map[string]map[string]any) ([]domain.TargetPreset, error) {
 	var presets []domain.TargetPreset
 	for _, entry := range entries {
 		own, err := readJSON[map[string]any](filepath.Join(directory, entry.SubPath))
@@ -101,6 +130,13 @@ func readPresets(directory string, entries []indexEntry) ([]domain.TargetPreset,
 			}
 			maps.Copy(values, inherited)
 		}
+		for _, name := range nameList(own[fieldInclude]) {
+			included, found := resolved[name]
+			if !found {
+				return nil, fmt.Errorf("%s: include %q does not exist", entry.Name, name)
+			}
+			maps.Copy(values, included)
+		}
 		delete(values, fieldRenamed)
 		maps.Copy(values, own)
 		resolved[entry.Name] = values
@@ -113,18 +149,36 @@ func readPresets(directory string, entries []indexEntry) ([]domain.TargetPreset,
 				settings[key] = textList(value)
 			}
 		}
+		useFirstVariant(settings)
 		delete(settings, fieldPrinters)
 		delete(settings, fieldPrints)
 		delete(settings, fieldInherits)
+		delete(settings, fieldInclude)
 		presets = append(presets, domain.TargetPreset{
 			Name:        entry.Name,
 			Settings:    settings,
-			Printers:    textList(values[fieldPrinters]),
-			Prints:      textList(values[fieldPrints]),
+			Printers:    nameList(values[fieldPrinters]),
+			Prints:      nameList(values[fieldPrints]),
 			RenamedFrom: renamed(own[fieldRenamed]),
 		})
 	}
 	return presets, nil
+}
+
+func useFirstVariant(settings domain.Settings) {
+	if _, found := settings[filamentVariants]; !found {
+		return
+	}
+	delete(settings, filamentVariants)
+	for key, values := range settings {
+		if schema.OrcaSlicer[key].ValuesPerExtruder > 0 && len(values) > 1 {
+			settings[key] = values[:1]
+		}
+	}
+}
+
+func nameList(value any) []string {
+	return slices.DeleteFunc(textList(value), func(name string) bool { return name == "" })
 }
 
 func renamed(value any) []string {
