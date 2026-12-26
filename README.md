@@ -42,7 +42,7 @@ go run ./cmd/orca-profiles convert -config bundles/prusa-3.yaml \
 - **An unknown setting stops the conversion.** `internal/service/convert/rules.yaml` contains a rule for each setting, or the reason why OrcaSlicer cannot use it.
 - **A new setting needs two lines.** Add its type to `internal/schema/prusaslicer.json`, and add a rule or a reason to `rules.yaml`.
 - **Defaults are explicit.** When a bundle does not contain a setting, the converter writes the PrusaSlicer default.
-- **Existing presets stay available.** The converter keeps the names of existing presets. A preset without a Prusa source stays in the tree, or its name goes into `renamed_from` of the best replacement.
+- **The profiles replace the OrcaSlicer profiles without a change in the names.** A preset keeps its OrcaSlicer name when Prusa has the same product for its printers. A preset without a Prusa source stays unchanged.
 - **One preset can become more than one.** This occurs when the value depends on the printer, for example the wipe distance.
 
 The converter keeps each value. It changes a value only for a different unit or meaning, when the change gives the exact result of PrusaSlicer:

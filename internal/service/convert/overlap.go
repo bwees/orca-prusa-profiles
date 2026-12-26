@@ -34,7 +34,7 @@ func (c *conversion) removeOverlaps(filaments []domain.TargetPreset) []domain.Ta
 			return owners[claimOf(filaments[i], printer)] != filaments[i].Name
 		})
 	}
-	return slices.DeleteFunc(filaments, func(filament domain.TargetPreset) bool { return len(filament.Printers) == 0 })
+	return withPrinters(filaments)
 }
 
 func claimOf(filament domain.TargetPreset, printer string) claim {

@@ -143,11 +143,15 @@ func TestExistingPresetsStayAvailable(t *testing.T) {
 
 	require.Equal(t, []string{"Example One 0.4 nozzle", "Example One HF 0.4 nozzle", "Example Old 0.4 nozzle"}, names(library.Printers))
 	assert.Equal(t, "kept.png", library.Models[0].Cover)
-	require.Equal(t, []string{"0.20mm @Example one"}, names(library.Prints))
-	assert.Equal(t, []string{"0.21mm Old @One", "Older"}, library.Prints[0].RenamedFrom)
-	require.Equal(t, []string{"PLA @One", "PLA @Partly", "ABS @One"}, names(library.Filaments))
-	assert.Equal(t, []string{"PLA @Other"}, library.Filaments[0].RenamedFrom)
-	assert.Equal(t, []string{"Example Old 0.4 nozzle"}, library.Filaments[1].Printers)
+	require.Equal(t, []string{"0.20mm @Example one", "0.21mm Old @One"}, names(library.Prints))
+	assert.Equal(t, []string{"Older"}, library.Prints[1].RenamedFrom)
+	require.Equal(t, []string{"PLA @One", "PLA @Other", "PLA @Partly", "ABS @One"}, names(library.Filaments))
+	assert.Equal(t, []string{"Example One HF 0.4 nozzle"}, library.Filaments[0].Printers)
+	for _, filament := range library.Filaments[1:3] {
+		assert.Equal(t, "215", filament.Settings.First("nozzle_temperature"), filament.Name)
+	}
+	assert.Equal(t, []string{"Example One 0.4 nozzle", "Example Old 0.4 nozzle"}, library.Filaments[2].Printers)
+	assert.Equal(t, existing.Filaments[2].Settings, library.Filaments[3].Settings)
 }
 
 func TestKeptPrinterUsesConvertedSettings(t *testing.T) {
@@ -165,9 +169,10 @@ func TestKeptPrinterUsesConvertedSettings(t *testing.T) {
 	bundle.Prints = append(bundle.Prints, fine)
 	bundle.Filaments[0].Printers = []string{small.Name, standard, mmu.Name}
 	kept := "Example One MMU 0.25 nozzle"
-	library := convertExample(t, bundle, profile, domain.Library{Printers: []domain.TargetPreset{{Name: kept, Settings: domain.Settings{
+	existing := domain.Library{Printers: []domain.TargetPreset{{Name: kept, Settings: domain.Settings{
 		"printer_model": {"Example One MMU"}, "nozzle_diameter": {"0.25"}, "machine_start_gcode": {"old"},
-	}}}})
+	}}}}
+	library := convertExample(t, bundle, profile, existing)
 
 	require.Equal(t, kept, library.Printers[3].Name)
 	assert.Equal(t, "G28", library.Printers[3].Settings.First("machine_start_gcode"))
@@ -175,6 +180,10 @@ func TestKeptPrinterUsesConvertedSettings(t *testing.T) {
 	assert.NotContains(t, library.Prints[0].Printers, kept)
 	assert.Contains(t, library.Prints[1].Printers, kept)
 	assert.Contains(t, library.Filaments[0].Printers, kept)
+
+	existing.Prints = []domain.TargetPreset{{Name: "0.20mm @Kept", Printers: []string{kept}}}
+	library = convertExample(t, bundle, profile, existing)
+	assert.Equal(t, "0.20mm @Kept", library.Printers[3].Settings.First("default_print_profile"))
 }
 
 func TestOnePresetOfAProductForEachPrinter(t *testing.T) {

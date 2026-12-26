@@ -1,6 +1,7 @@
 package convert
 
 import (
+	"cmp"
 	"maps"
 	"regexp"
 	"slices"
@@ -11,144 +12,176 @@ import (
 
 const standardNozzle = " 0.4" + nozzleSuffix
 
-var (
-	layerHeight = regexp.MustCompile(`^[\d.]+mm`)
-	nozzleSize  = regexp.MustCompile(`0\.\d+$`)
-)
+var nozzleSize = regexp.MustCompile(`0\.\d+$`)
 
-type score struct {
-	product  bool
-	nozzle   bool
-	same     bool
-	standard bool
-	printers int
-	distance float64
-	words    int
-	first    int
+func (c *conversion) product(kind domain.Kind, preset string) string {
+	return compact(productName(c.names.rewrite(kind, productName(preset))))
 }
 
-func (s score) better(other score) bool {
-	switch {
-	case s.product != other.product:
-		return s.product
-	case s.nozzle != other.nozzle:
-		return s.nozzle
-	case s.same != other.same:
-		return s.same
-	case s.standard != other.standard:
-		return s.standard
-	case s.printers != other.printers:
-		return s.printers > other.printers
-	case s.distance != other.distance:
-		return s.distance < other.distance
-	case s.words != other.words:
-		return s.words > other.words
-	default:
-		return s.first < other.first
+func (c *conversion) keepNames(kind domain.Kind, presets []domain.TargetPreset) []domain.TargetPreset {
+	existing, converted := map[string][]string{}, index(presets)
+	for _, old := range c.existing.Presets(kind) {
+		existing[old.Name] = old.Printers
+	}
+	moved := map[string][]string{}
+	var kept []domain.TargetPreset
+	for _, old := range c.existing.Presets(kind) {
+		if _, found := converted[old.Name]; found {
+			continue
+		}
+		same := slices.DeleteFunc(slices.Clone(presets), func(candidate domain.TargetPreset) bool {
+			return c.product(kind, candidate.Name) != c.product(kind, old.Name)
+		})
+		best := successor(old, same)
+		if best == nil {
+			continue
+		}
+		moved[best.Name] = append(moved[best.Name], old.Printers...)
+		printers := slices.DeleteFunc(slices.Clone(old.Printers), func(printer string) bool {
+			return !slices.Contains(best.Printers, printer) && slices.ContainsFunc(same, func(other domain.TargetPreset) bool { return slices.Contains(other.Printers, printer) })
+		})
+		best.Name, best.Printers, best.Settings = old.Name, printers, maps.Clone(best.Settings)
+		kept = append(kept, *best)
+	}
+	for i, preset := range presets {
+		presets[i].Printers = slices.DeleteFunc(preset.Printers, func(printer string) bool {
+			return slices.Contains(moved[preset.Name], printer) && !slices.Contains(existing[preset.Name], printer)
+		})
+	}
+	return append(withPrinters(presets), kept...)
+}
+
+func withPrinters(presets []domain.TargetPreset) []domain.TargetPreset {
+	return slices.DeleteFunc(presets, func(preset domain.TargetPreset) bool { return len(preset.Printers) == 0 })
+}
+
+func successor(old domain.TargetPreset, candidates []domain.TargetPreset) *domain.TargetPreset {
+	nozzle := nozzleSize.FindString(old.Name)
+	score := func(candidate domain.TargetPreset) (sameNozzle, standard, shared int) {
+		for _, printer := range old.Printers {
+			if slices.Contains(candidate.Printers, printer) {
+				shared++
+				if strings.HasSuffix(printer, standardNozzle) {
+					standard = 1
+				}
+			}
+		}
+		if nozzle != "" && nozzle == nozzleSize.FindString(candidate.Name) {
+			sameNozzle = 1
+		}
+		return sameNozzle, standard, shared
+	}
+	candidates = slices.DeleteFunc(candidates, func(candidate domain.TargetPreset) bool {
+		_, _, shared := score(candidate)
+		return shared == 0
+	})
+	if len(candidates) == 0 {
+		return nil
+	}
+	best := slices.MaxFunc(candidates, func(a, b domain.TargetPreset) int {
+		nozzleA, standardA, sharedA := score(a)
+		nozzleB, standardB, sharedB := score(b)
+		return cmp.Or(nozzleA-nozzleB, standardA-standardB, sharedA-sharedB)
+	})
+	return &best
+}
+
+type adoption struct {
+	printer   domain.TargetPreset
+	sibling   *machine
+	donor     *machine
+	reference *machine
+}
+
+func (c *conversion) adoptions() []adoption {
+	machines := c.machines(c.order)
+	converted := map[string]bool{}
+	for _, machine := range machines {
+		converted[machine.name] = true
+	}
+	find := func(matches func(*machine) bool) *machine {
+		if i := slices.IndexFunc(machines, matches); i >= 0 {
+			return machines[i]
+		}
+		return nil
+	}
+	var adoptions []adoption
+	for _, printer := range c.existing.Printers {
+		if converted[printer.Name] {
+			continue
+		}
+		model, nozzle := printer.Settings.First("printer_model"), printer.Settings.First("nozzle_diameter")
+		entry := adoption{printer: printer}
+		entry.sibling = find(func(m *machine) bool { return m.model == model })
+		entry.donor = find(func(m *machine) bool { return m.diameter() == nozzle && strings.HasPrefix(model, m.model+" ") })
+		if entry.sibling != nil && entry.donor != nil {
+			entry.reference = find(func(m *machine) bool {
+				return m.model == entry.donor.model && m.diameter() == entry.sibling.diameter()
+			})
+		}
+		adoptions = append(adoptions, entry)
+	}
+	return adoptions
+}
+
+func (c *conversion) adoptPrints(prints []domain.TargetPreset) {
+	for _, adoption := range c.adopted {
+		if adoption.reference == nil {
+			continue
+		}
+		for i, print := range prints {
+			if slices.Contains(print.Printers, adoption.donor.name) {
+				prints[i].Printers = append(print.Printers, adoption.printer.Name)
+				prints[i].Settings.Set("prime_volume", number(purgeVolume(adoption.sibling)))
+			}
+		}
 	}
 }
 
-func (c *conversion) product(preset string) string {
-	name := productName(c.names.rewrite(domain.KindFilament, productName(preset)))
-	return strings.ToLower(strings.TrimSuffix(name, " HF"))
+func (c *conversion) adoptFilaments(filaments []domain.TargetPreset) {
+	for _, adoption := range c.adopted {
+		if adoption.reference == nil {
+			continue
+		}
+		permitted := map[string]bool{}
+		for _, filament := range filaments {
+			if slices.Contains(filament.Printers, adoption.sibling.name) {
+				permitted[c.product(domain.KindFilament, filament.Name)] = true
+			}
+		}
+		for i, filament := range filaments {
+			if permitted[c.product(domain.KindFilament, filament.Name)] && slices.Contains(filament.Printers, adoption.donor.name) {
+				filaments[i].Printers = append(filament.Printers, adoption.printer.Name)
+			}
+		}
+	}
 }
 
 func (c *conversion) carryOver(library *domain.Library) {
-	converted := index(library.Printers)
-	for _, printer := range c.existing.Printers {
-		if _, found := converted[printer.Name]; !found {
-			library.Printers = append(library.Printers, c.adopt(printer, library))
+	positions := index(library.Printers)
+	for _, adoption := range c.adopted {
+		printer := adoption.printer
+		if adoption.reference != nil {
+			settings := func(m *machine) domain.Settings { return library.Printers[positions[m.name]].Settings }
+			reference := settings(adoption.reference)
+			printer.Settings = maps.Clone(settings(adoption.sibling))
+			for key, values := range settings(adoption.donor) {
+				if !slices.Equal(values, reference[key]) {
+					printer.Settings[key] = values
+				}
+			}
+			setDefaults(printer.Settings, *library, adoption.donor, printer.Name)
 		}
+		library.Printers = append(library.Printers, carried(printer, printer.Settings.First("printer_model")))
 	}
-	products := map[string]map[string]bool{}
-	for _, preset := range library.Filaments {
-		name := c.product(preset.Name)
-		if products[name] == nil {
-			products[name] = map[string]bool{}
-		}
-		for _, printer := range preset.Printers {
-			products[name][printer] = true
-		}
-	}
-	served := servedPrinters(library.Prints)
-	library.Prints = carryPresets(library.Prints, c.existing.Prints, served, func(domain.TargetPreset) map[string]bool { return served })
-	library.Filaments = carryPresets(library.Filaments, c.existing.Filaments, servedPrinters(library.Filaments), func(old domain.TargetPreset) map[string]bool {
-		return products[c.product(old.Name)]
-	})
+	library.Prints = carryPresets(library.Prints, c.existing.Prints)
+	library.Filaments = carryPresets(library.Filaments, c.existing.Filaments)
 }
 
-func servedPrinters(presets []domain.TargetPreset) map[string]bool {
-	served := map[string]bool{}
-	for _, preset := range presets {
-		for _, printer := range preset.Printers {
-			served[printer] = true
-		}
-	}
-	return served
-}
-
-func (c *conversion) adopt(printer domain.TargetPreset, library *domain.Library) domain.TargetPreset {
-	model := printer.Settings.First("printer_model")
-	sibling, donor := -1, -1
-	for i, candidate := range library.Printers {
-		candidateModel := candidate.Settings.First("printer_model")
-		if candidateModel == model && sibling < 0 {
-			sibling = i
-		}
-		if candidate.Settings.First("nozzle_diameter") == printer.Settings.First("nozzle_diameter") && strings.HasPrefix(model, candidateModel+" ") {
-			donor = i
-		}
-	}
-	if sibling < 0 || donor < 0 {
-		return carried(printer, model)
-	}
-	reference := slices.IndexFunc(library.Printers, func(candidate domain.TargetPreset) bool {
-		return candidate.Settings.First("printer_model") == library.Printers[donor].Settings.First("printer_model") &&
-			candidate.Settings.First("nozzle_diameter") == library.Printers[sibling].Settings.First("nozzle_diameter")
-	})
-	if reference < 0 {
-		return carried(printer, model)
-	}
-	settings := maps.Clone(library.Printers[sibling].Settings)
-	for key, values := range library.Printers[donor].Settings {
-		if !slices.Equal(values, library.Printers[reference].Settings[key]) {
-			settings[key] = values
-		}
-	}
-	siblingName, donorName := library.Printers[sibling].Name, library.Printers[donor].Name
-	permitted := map[string]bool{}
-	for _, filament := range library.Filaments {
-		if slices.Contains(filament.Printers, siblingName) {
-			permitted[c.product(filament.Name)] = true
-		}
-	}
-	for i, filament := range library.Filaments {
-		if permitted[c.product(filament.Name)] && slices.Contains(filament.Printers, donorName) {
-			library.Filaments[i].Printers = append(filament.Printers, printer.Name)
-		}
-	}
-	purge := purgeVolume(c.printers[library.Printers[sibling].Sources[0]])
-	for i, print := range library.Prints {
-		if slices.Contains(print.Printers, donorName) {
-			library.Prints[i].Printers = append(print.Printers, printer.Name)
-			library.Prints[i].Settings.Set("prime_volume", number(purge))
-		}
-	}
-	printer.Settings = settings
-	return carried(printer, model)
-}
-
-func carryPresets(presets, existing []domain.TargetPreset, served map[string]bool, replaced func(domain.TargetPreset) map[string]bool) []domain.TargetPreset {
+func carryPresets(presets, existing []domain.TargetPreset) []domain.TargetPreset {
 	converted := index(presets)
 	for _, old := range existing {
-		if _, regenerated := converted[old.Name]; regenerated {
-			continue
-		}
-		replacedOn := replaced(old)
-		if slices.ContainsFunc(old.Printers, func(printer string) bool { return replacedOn[printer] }) {
-			old.Printers = slices.DeleteFunc(slices.Clone(old.Printers), func(printer string) bool { return served[printer] })
-		}
-		if len(old.Printers) > 0 {
+		if _, regenerated := converted[old.Name]; !regenerated {
 			presets = append(presets, carried(old, productName(old.Name)))
 		}
 	}
@@ -187,68 +220,15 @@ func (c *conversion) linkOldNames(library *domain.Library) {
 			owners[name] = preset.Name
 			preset.RenamedFrom = append(preset.RenamedFrom, name)
 		}
-		for i := range presets {
-			inherited := presets[i].RenamedFrom
-			presets[i].RenamedFrom = nil
-			for _, name := range inherited {
-				claim(&presets[i], name)
-			}
-		}
+		positions := index(presets)
 		for _, old := range c.existing.Presets(kind) {
-			for _, name := range append([]string{old.Name}, old.RenamedFrom...) {
-				if best := c.successor(name, old, presets); best >= 0 {
-					claim(&presets[best], name)
-				}
+			preset := &presets[positions[old.Name]]
+			preset.RenamedFrom = nil
+			for _, name := range old.RenamedFrom {
+				claim(preset, name)
 			}
 		}
 	}
 }
 
 func withoutMarker(name string) string { return strings.Replace(name, "@", "", 1) }
-
-func (c *conversion) successor(name string, old domain.TargetPreset, candidates []domain.TargetPreset) int {
-	best, bestScore := -1, score{}
-	nozzle := nozzleSize.FindString(name)
-	for i, candidate := range candidates {
-		shared, first, standard := 0, len(old.Printers), false
-		for position, printer := range old.Printers {
-			if slices.Contains(candidate.Printers, printer) {
-				shared++
-				first = min(first, position)
-				standard = standard || strings.HasSuffix(printer, standardNozzle)
-			}
-		}
-		if shared == 0 && len(old.Printers) > 0 {
-			continue
-		}
-		current := score{
-			product: c.product(old.Name) == c.product(candidate.Name), nozzle: nozzle != "" && nozzle == nozzleSize.FindString(candidate.Name),
-			same: candidate.Name == old.Name, standard: standard, printers: shared, first: first, words: sharedWords(productName(old.Name), productName(candidate.Name)),
-			distance: layerDistance(old.Name, candidate.Name),
-		}
-		if best < 0 || current.better(bestScore) {
-			best, bestScore = i, current
-		}
-	}
-	return best
-}
-
-func layerDistance(a, b string) float64 {
-	first, _, firstError := domain.ParseNumber(strings.TrimSuffix(layerHeight.FindString(a), "mm"))
-	second, _, secondError := domain.ParseNumber(strings.TrimSuffix(layerHeight.FindString(b), "mm"))
-	if firstError != nil || secondError != nil {
-		return 0
-	}
-	return max(first-second, second-first)
-}
-
-func sharedWords(a, b string) int {
-	words := strings.Fields(strings.ToLower(b))
-	count := 0
-	for _, word := range strings.Fields(strings.ToLower(a)) {
-		if slices.Contains(words, word) {
-			count++
-		}
-	}
-	return count
-}

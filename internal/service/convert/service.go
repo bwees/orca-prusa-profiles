@@ -36,15 +36,20 @@ func (s *Service) Convert(bundle domain.Bundle, profile domain.Profile, existing
 	if err := run.collectMachines(bundle); err != nil {
 		return domain.Library{}, err
 	}
+	run.adopted = run.adoptions()
 	library := domain.Library{Vendor: profile.Vendor}
 	if library.Prints, err = run.convert(domain.KindPrint, bundle.Prints, run.printContexts); err != nil {
 		return library, err
 	}
+	run.adoptPrints(library.Prints)
+	library.Prints = run.keepNames(domain.KindPrint, library.Prints)
 	run.prints = library.Prints
 	if library.Filaments, err = run.convert(domain.KindFilament, bundle.Filaments, run.filamentContexts); err != nil {
 		return library, err
 	}
 	library.Filaments = run.removeOverlaps(library.Filaments)
+	run.adoptFilaments(library.Filaments)
+	library.Filaments = run.keepNames(domain.KindFilament, library.Filaments)
 	if library.Printers, err = run.convertPrinters(library); err != nil {
 		return library, err
 	}
@@ -72,6 +77,8 @@ type machine struct {
 
 func (m *machine) tools() int { return len(m.values.list("nozzle_diameter")) }
 
+func (m *machine) diameter() string { return m.values.list("nozzle_diameter")[0] }
+
 type conversion struct {
 	profile  domain.Profile
 	existing domain.Library
@@ -82,6 +89,7 @@ type conversion struct {
 	problems []error
 	unknown  map[string]bool
 	bundle   domain.Bundle
+	adopted  []adoption
 
 	travelSpeeds map[string]float64
 	flushVolumes []string
@@ -330,8 +338,7 @@ func (c *conversion) convertPrinters(library domain.Library) ([]domain.TargetPre
 		})
 		settings.Set("printer_model", printer.model)
 		settings.Set("printer_variant", printer.nozzle)
-		settings.Set("default_print_profile", defaultFor(library.Prints, printer.defaultPrint, printer.name))
-		settings.Set("default_filament_profile", defaultFor(library.Filaments, printer.defaultFilament, printer.name))
+		setDefaults(settings, library, printer, printer.name)
 		if err := c.patch(printer, settings); err != nil {
 			return nil, err
 		}
@@ -344,6 +351,11 @@ func (c *conversion) convertPrinters(library domain.Library) ([]domain.TargetPre
 		})
 	}
 	return presets, errors.Join(append(c.problems, duplicates(presets))...)
+}
+
+func setDefaults(settings domain.Settings, library domain.Library, source *machine, printer string) {
+	settings.Set("default_print_profile", defaultFor(library.Prints, source.defaultPrint, printer))
+	settings.Set("default_filament_profile", defaultFor(library.Filaments, source.defaultFilament, printer))
 }
 
 func defaultFor(presets []domain.TargetPreset, sourceName, printer string) string {
